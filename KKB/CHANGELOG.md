@@ -10,6 +10,18 @@ Every prompt edit to KKB is logged here. Entry format:
 - **Ported from:** <source agent> (only for cross-agent ports)
 ```
 
+## 2026-12-01 - Rojgar Mitra account (Samadhan common number): wording, PIN, handoff fixes
+- **Where:** the Samadhan / UP common-number bots on the separate "Rojgar Mitra" Raya account (not the Onest account in `raya/agents.json`): front desk "Rojgar Mitra Front Desk" `f20dd804` (asks seeker or employer, then `route_to_agent`), "KKB Hindi Inbound Signals" `bfb0830e`, "DKB Hindi Inbound Signals" `30df3806`.
+- **Feedback/bug:** Samadhan (via Aryan / Parth Shah): call it only "Rojgar Mitra" (no KKB / DKB names), no double introduction, no lag, no EkStep in the terms, PIN code not captured.
+- **Change (front desk):** the transfer hold line "मैं आपको काम की बात / धंधे की बात से जोड़ रही हूँ" → "जी, ज़रूर।"; both bot names added to its never-say list. **Verified:** `bc7bde34`, `2afc0ae3`, `7cf115ce`, `ec4a0bc7`.
+- **Change (KKB):**
+  - "आपका ब्लू डॉट बन गया है" → "रोज़गार मित्र पोर्टल पर आपका अकाउंट बन गया है". **Verified:** `2afc0ae3`.
+  - After a front-desk handoff the bot no longer re-confirms with "क्या आप अपने लिए काम ढूंढ रहे हैं?". **Verified:** `ec4a0bc7`.
+  - Returning caller: the `update_profile` line is now "ठीक है, [नाम] जी, आपकी जानकारी नोट कर ली है।" whether the update succeeded or returned an error, and the save-failed line is scoped to `create_profile` only. Bug: `7d7c6020` said "अपडेट हो गई है" after an HTTP 400 from `update_profile`. **Verified:** `514e9f99`.
+  - PIN rule: a PIN said in pieces is joined before it is checked. **Verified:** `617a75b0` ("226-010" taken as one PIN).
+- **Not prompt bugs (backend):** calls placed from inside the Rojgar Mitra account arrive with the caller number "asterisk".
+- **Files:** live prompts on the Rojgar Mitra account only; no repo prompt file changed. Final live prompts saved (git-ignored) as `raya/snapshots/rojgar-mitra/*-live-20261201.md`, pre-change as `*-before-20261201.md`. New test personas: `raya/personas/rojgar-mitra/`. Analyser: D137 (PIN in pieces), D140 (success line after an update error).
+
 ## 2026-11-19 - UP inbound line rebuilt for a fast capture (Hindi only)
 - **Feedback/bug:** Programme ask, 18 Nov (UP team via Parth): on the Uttar Pradesh inbound line, capture the caller's key details within about a minute and four or five answers (name, place, education or skill, desired role, salary); keep the call positive where jobs are not live yet (details saved, call back, check the Blue Dots or Rojgar Sangam app); say it is a state initiative, not a district administration; open like a helpline ("thank you for calling"); end with a clear "your Blue Dot is made".
 - **Change:** `KKB Placeholder Inbound Signals.md` rewritten from 196 KB to 25 KB around one flow: welcome ("काम की बात में आपका स्वागत है, कॉल करने के लिए धन्यवाद। यह उत्तर प्रदेश सरकार की रोज़गार पहल है…", asks the work wanted) → silent lookup → name and age (under-18 stop) → one account question (the five-part disclosure, which now also covers saving the call's details: the separate save-permission question is gone) → place and education → salary → save (`create_profile` / `record_consent` + `update_profile`) → "आपका ब्लू डॉट बन गया है" → at most one matching Ghaziabad job (data-sharing line before `apply_job`) → close naming the Blue Dots and Rojgar Sangam apps. Removed for this line: the job-browsing walk, interview, gender and experience questions, the service offer. Kept: lookup rules, seeker-item selection, consent recording, apply integrity, memory block.

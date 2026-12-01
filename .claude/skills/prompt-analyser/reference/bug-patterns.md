@@ -3589,3 +3589,59 @@ result that proves it, and is there a cheaper "we already have it" option that l
 
 **Fix direction.** Remove the "already have everything" option; state the missing-field check by field name; the save
 line only in the closing step after the save result. Source: KKB Hindi Inbound Signals, 2026-11-19.
+
+## D137: a PIN said in pieces rejected as "not six digits"
+
+**Symptoms (Rojgar Mitra DKB Hindi Inbound, 1 Dec 2026).** Callers say a PIN in two or three pieces with a pause or a
+full stop between them ("203, 203", "201। 301।"). The transcript arrives as separate chunks and the bot told the caller
+the PIN was not six digits and asked again, so the PIN was never captured (`de299a77`; the same on the KKB twin).
+
+**Detection heuristic.** Does every PIN, phone or number step say that pieces said across pauses, commas, full stops
+or "dash" are joined first, and only the joined value is checked for length? A length check with no joining rule is
+this bug.
+
+**Fix direction.** "Join every piece the caller says, ignoring pauses, commas and full stops, then check the joined
+value is six digits." Verified on `bc7bde34`, `5612f6b3`, `b47ff1b0` (DKB) and `617a75b0` ("226-010", KKB). Source:
+Rojgar Mitra KKB/DKB Hindi Inbound Signals, 2026-12-01.
+
+## D138: an "ask ONLY <next question>" line nested inside an earlier step lets the model skip that step
+
+**Symptoms (Rojgar Mitra DKB Hindi Inbound, 1 Dec 2026).** Inside the PIN step a sentence said that when the business
+name is already known, the bot should "ask ONLY काम किस एरिया में होगा?". With the name known, the model read that as
+the whole of the step and went straight to the area question: the PIN was never asked (`6aa5e3fa`, `71259b9e`).
+
+**Detection heuristic.** Inside any step, look for "ask ONLY / just ask / only ask <a later question>". If the
+sentence does not say it comes AFTER this step's own question, the model can take it as replacing the step. The word
+"ONLY" next to a later question inside an earlier step is the smell.
+
+**Fix direction.** Anchor it in sequence: "that next turn, after the PIN question, ask only ...". Better still, move
+the later question into its own step. Verified on `b47ff1b0` (PIN asked, then the area). Source: Rojgar Mitra DKB
+Hindi Inbound Signals, 2026-12-01.
+
+## D139: the read-back copies digits from the caller's area into a spoken line
+
+**Symptoms (Rojgar Mitra DKB Hindi Inbound, 1 Dec 2026).** The read-back before posting was spoken as
+"201301, सैलरी 15000" (`5f634df2`): the PIN and the raw salary went out as digits, and an area such as "सेक्टर 18"
+keeps its digit form when copied straight from the caller's words into the read-back.
+
+**Detection heuristic.** For every read-back or confirmation line: does it say which captured values are read aloud
+and in what form (Devanagari words), and that the PIN and phone are never read? A read-back slot filled straight from
+a captured value that can contain digits (area, sector, PIN, salary) with no spoken-form rule is this bug.
+
+**Fix direction.** Read back in Devanagari words, the area only (numbers in it as words, "सेक्टर अठारह"), never the
+PIN; Latin business names in Devanagari. Verified on `84ab5a4b`, `71259b9e`. Source: Rojgar Mitra DKB Hindi Inbound
+Signals, 2026-12-01.
+
+## D140: a returning-caller success line said after an update tool error that says "outcome unknown"
+
+**Symptoms (Rojgar Mitra KKB Hindi Inbound, 1 Dec 2026).** `update_profile` returned HTTP 400 with a message that the
+outcome was unknown, and the bot told the returning caller "आपकी जानकारी अपडेट हो गई है" (`7d7c6020`). The prompt's
+save-failed line was written for any save, so the model had two lines to pick from and took the success one.
+
+**Detection heuristic.** For every tool whose error can mean "maybe saved, maybe not": is the spoken line after it
+true in both cases? A success line ("अपडेट हो गई है") or a failure line shared between a create and an update tool
+is this bug.
+
+**Fix direction.** One line that is true either way after `update_profile` ("ठीक है, [नाम] जी, आपकी जानकारी नोट कर ली
+है।"), and the save-failed line scoped to `create_profile` only (remedy ladder rung 3). Verified on `514e9f99`.
+Source: Rojgar Mitra KKB Hindi Inbound Signals, 2026-12-01.

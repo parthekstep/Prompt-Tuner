@@ -10,6 +10,21 @@ Every prompt edit to DKB is logged here. Entry format:
 - **Ported from:** <source agent> (only for cross-agent ports)
 ```
 
+## 2026-12-01 - Rojgar Mitra account (Samadhan common number): wording, PIN, handoff fixes
+- **Where:** the Samadhan / UP common-number bots on the separate "Rojgar Mitra" Raya account (not the Onest account in `raya/agents.json`): front desk "Rojgar Mitra Front Desk" `f20dd804` (asks seeker or employer, then `route_to_agent`), "KKB Hindi Inbound Signals" `bfb0830e`, "DKB Hindi Inbound Signals" `30df3806`.
+- **Feedback/bug:** Samadhan (via Aryan / Parth Shah): call it only "Rojgar Mitra" (no KKB / DKB names), no double introduction, no lag, no EkStep in the terms, PIN code not captured.
+- **Change (front desk):** the transfer hold line "मैं आपको काम की बात / धंधे की बात से जोड़ रही हूँ" → "जी, ज़रूर।"; both bot names added to its never-say list. **Verified:** `bc7bde34`, `2afc0ae3`, `7cf115ce`, `ec4a0bc7`.
+- **Change (DKB):**
+  - PIN rule: a PIN said in pieces, with pauses or full stops between them, is joined before it is checked. Bug: `de299a77` rejected "203, 203" as not six digits. **Verified:** `bc7bde34`, `5612f6b3`, `b47ff1b0` ("201। 301।").
+  - After a front-desk handoff: no re-confirmation of who is calling, and no unprompted question about old postings. Bug: `de299a77`. **Verified:** `7cf115ce`.
+  - Read-back: spoken in Devanagari words, the area only, never the PIN; a business name in Latin letters is read in Devanagari. Bug: `5f634df2` read "201301, सैलरी 15000". **Verified:** `84ab5a4b`, `71259b9e`.
+  - A business name the owner or the handoff note already gave counts as KNOWN and is not asked again. Bug: `84ab5a4b` re-asked it. **Verified:** `5612f6b3`.
+  - The sentence inside the PIN step telling the bot to "ask ONLY काम किस एरिया में होगा?" was reworded to "that next turn, after the PIN question": when the business name was known it made the bot skip the PIN. Bugs: `6aa5e3fa`, `71259b9e`. **Verified:** `b47ff1b0`.
+  - Save success (`create_job`) **verified:** `71259b9e`.
+  - `get_employer`: the "never 9191" warning scoped to twelve-digit values, in the prompt and in the tool parameter description. **DEPLOYED, NOT VERIFIED:** Noida landline callers (ten digits starting with 1) routed through the front desk still reach the lookup with a mangled number (`e3d66522`, `6b71b498`), while a direct call is correct (`5224c24a`). This is the number Raya passes on after the routing, flagged to the platform.
+- **Not prompt bugs (backend):** `create_job` returns HTTP 403 when the caller's number already has a seeker profile (`c0b643ee`, `5612f6b3`); calls placed from inside the Rojgar Mitra account arrive with the caller number "asterisk".
+- **Files:** live prompts on the Rojgar Mitra account only; no repo prompt file changed. Final live prompts saved (git-ignored) as `raya/snapshots/rojgar-mitra/*-live-20261201.md`, pre-change as `*-before-20261201.md`. New test personas: `raya/personas/rojgar-mitra/`. Analyser: D137 (PIN in pieces), D138 (nested "ask ONLY" skips a step), D139 (area digits in the read-back).
+
 ## 2026-11-19 - New UP inbound DKB bot (fast capture); outbound fixes from the 17 Nov campaign
 - **Feedback/bug (inbound):** Programme ask, 18 Nov (UP team via Parth): on the Uttar Pradesh inbound line capture the job role or description, salary range, location, business name and working hours quickly; state-initiative identity; "thank you for calling" opening; a clear ending (posting made, call back, Blue Dots or Rojgar Sangam app). The live DKB bot serves both directions and cannot tell them apart, so the change could not go into it without changing outbound calls.
 - **Change (inbound):** new file `DKB/DKB Hindi Inbound Signals.md` on a new agent `dkb-hi-in-signals` (92e7d07d, copied from dkb-hi-signals: same tools, settings, memory). Welcome with the AI and recording disclosure → silent lookup → role → salary and hours → area (and business name only when the lookup has none) → name and number → read-back and post question → `create_job` → count → close. Existing postings are handled only when the owner raises them. **No inbound number points at it yet:** the live inbound number still reaches dkb-hi-signals until the routing is switched.
