@@ -139,12 +139,22 @@ def false_saves(full):
             if name not in WRITES:
                 continue
             res = next((str(x.get("content") or "") for x in tr[i + 1:i + 3] if x.get("role") == "tool"), "")
-            if not re.search(r"\[Error|HTTP [45]\d\d|failed", res):
+            if not re.search(r"^\s*\[Error|request failed \(HTTP [45]\d\d", res):
                 continue
             line = next((str(x.get("content") or "") for x in tr[i + 1:i + 6]
                          if x.get("role") == "assistant" and str(x.get("content") or "").strip()), "")
             if SAVE_SAID.search(line) and not FAIL_SAID.search(line):
                 out.append((name, line.strip().replace("\n", " ")[:90]))
+    # 'saved/noted' in a call that never calls a write tool at all (3fbfa97c, 02ce728d: the caller gave
+    # a new salary, no update_profile, 'आपकी जानकारी नोट कर ली है'). A mid-call 'noted' followed by a
+    # real save later is normal, so only a call with NO write anywhere counts.
+    if not any((x.get("function") or {}).get("name") in WRITES for t in tr for x in (t.get("tool_calls") or [])):
+        for t in tr:
+            line = str(t.get("content") or "") if t.get("role") == "assistant" else ""
+            if line and re.search(r"जानकारी.{0,12}नोट कर (?:ली|लिया|दी|दिया)|सेव कर (?:दी|दिया|ली|लिया)|अपडेट कर (?:दी|दिया)|पोस्ट कर (?:दी|दिया)", line) \
+                    and not FAIL_SAID.search(line):
+                out.append(("nothing", line.strip().replace("\n", " ")[:90]))
+                break
     return out
 
 
@@ -255,7 +265,8 @@ def main():
             else:
                 det.append("  ok %s %s -> %s" % (day, up_uuid[:8], got))
             for name, line in false_saves(full if isinstance(full, dict) else {}):
-                saves.append("  SAID SAVED BUT %s FAILED  %s %s %s" % (name.upper().replace("_", " "), day, up_uuid, line))
+                what = "NOTHING WAS SAVED" if name == "nothing" else "%s FAILED" % name.upper().replace("_", " ")
+                saves.append("  SAID SAVED BUT %s  %s %s %s" % (what, day, up_uuid, line))
     if not any(l.startswith("  NO HANDOFF") or l.startswith("  WRONG BOT") for l in det):
         det.append("  clean")
     det += ["==== up_false_save"] + (saves or ["  clean"])
