@@ -121,6 +121,33 @@ def route_of(full):
     return ""
 
 
+WRITES = ("create_profile", "update_profile", "create_job", "update_job", "close_job", "apply_job")
+# the caller is told the save did not (or may not) have gone through
+FAIL_SAID = re.compile(r"नहीं (?:जुड़|हो|हुई|हुआ|गई|गया)|दिक्कत|समस्या|शायद|पता नहीं|दोबारा कोशिश|पूरा नहीं")
+# the caller is told it was saved
+SAVE_SAID = re.compile(r"नोट कर (?:ली|लिया|दी|दिया)|सेव कर|अपडेट कर (?:दी|दिया|ली|लिया)|पोस्ट कर (?:दी|दिया)|जुड़ (?:गई|गया)|हो गई है|हो गया है")
+
+
+def false_saves(full):
+    """[(tool, spoken line)] where a write tool returned an error and the bot's next line claimed the
+    save happened without saying it failed (seen 2026-12-11 on 8f928882 / 1f49bcc2: update_profile
+    400, then 'आपकी जानकारी नोट कर ली है')."""
+    out, tr = [], full.get("call_transcript") or []
+    for i, t in enumerate(tr):
+        for tc in (t.get("tool_calls") or []):
+            name = (tc.get("function") or {}).get("name")
+            if name not in WRITES:
+                continue
+            res = next((str(x.get("content") or "") for x in tr[i + 1:i + 3] if x.get("role") == "tool"), "")
+            if not re.search(r"\[Error|HTTP [45]\d\d|failed", res):
+                continue
+            line = next((str(x.get("content") or "") for x in tr[i + 1:i + 6]
+                         if x.get("role") == "assistant" and str(x.get("content") or "").strip()), "")
+            if SAVE_SAID.search(line) and not FAIL_SAID.search(line):
+                out.append((name, line.strip().replace("\n", " ")[:90]))
+    return out
+
+
 def retire_test_posts(rm_key, tester10, dry=False):
     """Retire job posts on the UP job board under the tester's own number (only test calls use it)."""
     st, a = api(rm_key, "GET", "/api/agent/" + CFG["employer_bot"]["uuid"])
@@ -182,6 +209,7 @@ def main():
               open(os.path.join(outdir, "meta.json"), "w"), ensure_ascii=False)
     tsv = open(os.path.join(outdir, "calls.tsv"), "w", encoding="utf-8")
     det = ["==== up_routing"]
+    saves = []
     deadline = time.time() + a.hours * 3600
     used = set()
 
@@ -226,8 +254,11 @@ def main():
                 det.append("  WRONG BOT  %s %s sent to %s, expected %s" % (day, up_uuid, got, c["route"]))
             else:
                 det.append("  ok %s %s -> %s" % (day, up_uuid[:8], got))
+            for name, line in false_saves(full if isinstance(full, dict) else {}):
+                saves.append("  SAID SAVED BUT %s FAILED  %s %s %s" % (name.upper().replace("_", " "), day, up_uuid, line))
     if not any(l.startswith("  NO HANDOFF") or l.startswith("  WRONG BOT") for l in det):
         det.append("  clean")
+    det += ["==== up_false_save"] + (saves or ["  clean"])
     open(os.path.join(outdir, "detectors.txt"), "w", encoding="utf-8").write("\n".join(det) + "\n")
     tsv.close()
     try:
