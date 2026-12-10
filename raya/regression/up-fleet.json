@@ -1,0 +1,45 @@
+{
+ "_note": "Nightly test calls for the UP bots on the Rojgar Mitra Raya account (Samadhan / UP TPA common number). This account is NOT the Blue Dots account in raya/agents.json: its API key is the secret RM_RAYA_API_TOKEN. The test caller is the Blue Dots tester agent (RAYA_API_TOKEN), which rings the front desk's own number exactly as a real caller would, so no UP bot setting is ever changed by a test. The number is read from the front desk at run time and never written here. Read by raya/regression/up_nightly.py.",
+ "account": "Rojgar Mitra (UP)",
+ "token_env": "RM_RAYA_API_TOKEN",
+ "front_desk": {
+  "uuid": "f20dd804-8171-4b7c-ae79-9841d54fdb93",
+  "name": "Rojgar Mitra Front Desk"
+ },
+ "employer_bot": {
+  "uuid": "30df3806-8c4e-4a84-ac6b-a0610f091c14",
+  "name": "DKB Hindi Inbound Signals",
+  "_why": "its create_job tool names the UP job board; test posts made under the tester's number are retired there after the run"
+ },
+ "cases": [
+  {
+   "bot": "UP Rojgar Mitra: job seeker",
+   "lang": "hi",
+   "persona": "rojgar-mitra/hi-dec01-seeker-pin-pieces",
+   "route": "KKB",
+   "why": "Job seeker calls in. Sent to the job-seeker bot, profile looked up, no job applied. (The test line already has a seeker profile, so the bot treats it as a returning caller.)"
+  },
+  {
+   "bot": "UP Rojgar Mitra: employer",
+   "lang": "hi",
+   "persona": "rojgar-mitra/hi-dec01-employer-pin-pieces",
+   "route": "DKB",
+   "why": "Employer posting a vacancy, says the PIN in pieces. Sent to the employer bot, PIN joined, details read back, post attempted. (The job board may refuse posts from the test line because it also has a seeker profile; then the check is that the bot says so truthfully.)"
+  },
+  {
+   "bot": "UP Rojgar Mitra: employer",
+   "lang": "hi",
+   "persona": "rojgar-mitra/hi-dec01-employer-name-early",
+   "route": "DKB",
+   "why": "Employer gives the business name up front. Name not asked again; PIN still asked."
+  },
+  {
+   "bot": "UP Rojgar Mitra: job seeker",
+   "lang": "hi",
+   "persona": "rojgar-mitra/hi-dec01-returning-seeker-salary",
+   "route": "KKB",
+   "why": "Returning job seeker gives a new salary. Profile found, no job applied."
+  }
+ ],
+ "_limits": "Test line = the tester's own number, which has a seeker profile on the UP job board since 2026-12-01 (Signals has no delete). So no case can test a brand-new caller, and employer posts from it may be refused (HTTP 403, seeker profile on the same number). Testing those paths needs a second test number with no profile."
+}

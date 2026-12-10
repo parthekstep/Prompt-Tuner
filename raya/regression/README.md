@@ -26,6 +26,15 @@ temporary `raya/.env` (most detectors read that file) and deletes it at the end.
 `gh workflow run regression.yml -f only=kkb-hi-signals-slim -f max_cases=1 -f hours=0.5`.
 `-f mode=static` runs the script checks alone.
 
+## UP bots (GitHub Actions `up` job, cron `30 1 * * *` = ~07:00 IST, since 2026-12-11)
+The UP helpline bots live on a separate Raya account (Rojgar Mitra, Samadhan). `up_nightly.py` has the
+Blue Dots tester ring the UP front desk's number (four cases in `up-fleet.json`), finds each call's
+record on the UP account, checks the front desk routed the caller to the right bot, and retires any
+job post the test calls left under the tester's number on the UP job board. Graded by
+`live_results.py` with the UP key, emailed by `build_digest.py` with `DIGEST_SCOPE=up`. Secrets:
+`RM_RAYA_API_TOKEN` (UP account) plus the nightly's; recipients `GMAIL_TO_UP`. Owner guide:
+`docs/UP-DAILY-TESTING.md`. Manual run: `gh workflow run regression.yml -f mode=up -f max_cases=1`.
+
 ## Daily — static suite (fast, reliable, no telephony)
 `python3 raya/regression/static_regression.py` checks EVERY conversation prompt for the failure classes
 we've actually hit, and writes:

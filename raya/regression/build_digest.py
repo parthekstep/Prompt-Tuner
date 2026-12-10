@@ -25,6 +25,9 @@ import json, os, sys, time
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 KIND = (sys.argv[1] if len(sys.argv) > 1 else "daily").lower()
+# DIGEST_SCOPE=up: the UP (Rojgar Mitra) email. Live test calls only; the script checks, open items
+# and per-bot sections below are about the Blue Dots prompts in this repo, so they are left out.
+SCOPE = os.environ.get("DIGEST_SCOPE", "").lower()
 
 R = json.load(open(os.path.join(REPO, "raya/regression/latest-report.json"), encoding="utf-8"))
 try:
@@ -151,8 +154,10 @@ def render_live():
     called = [c for c in calls if c["verdict"] != "NOT DIALLED"]
     bots_called = list(dict.fromkeys(c["bot"] for c in called))
     att, con = LIVE.get("attempts", 0), LIVE.get("connected", 0)
-    intro = (f'We placed test calls to <b>{len(bots_called)} bot(s)</b> tonight. A test caller (another AI '
-             f'playing a job seeker or an employer) answered each call. <b>{con} of {att}</b> call(s) connected. '
+    who = ('A test caller (another AI playing a job seeker or an employer) rang the UP helpline number, '
+           'the same way a real caller does.' if SCOPE == "up" else
+           'A test caller (another AI playing a job seeker or an employer) answered each call.')
+    intro = (f'We placed test calls to <b>{len(bots_called)} bot(s)</b> tonight. {who} <b>{con} of {att}</b> call(s) connected. '
              f'Of the connected calls, <b style="color:#137333">{LIVE.get("passed", 0)} passed</b> every check, '
              f'<b style="color:{SEV["critical"][0]}">{LIVE.get("failed", 0)} had a problem</b>, and '
              f'{LIVE.get("thin", 0)} were too short to judge.')
@@ -226,6 +231,8 @@ def headline():
             bits.append(f'{LIVE["thin"]} too short to judge')
     elif LIVE is not None:
         bits.append("live calls did not run")
+    if SCOPE == "up":
+        return ", ".join(bits) if bits else "no calls"
     if CRIT:
         bits.append(f"{len(CRIT)} critical")
     highs = len([i for i in ITEMS if prio(i) == "high"])
@@ -438,7 +445,54 @@ def section(title, body, sub=""):
             + body + '</td></tr>')
 
 
+def main_up():
+    """The UP (Rojgar Mitra) email: tonight's test calls and nothing else."""
+    if LIVE is None or LIVE.get("missing"):
+        verdict, vcol = "The test calls did not produce a report tonight. Open the run page for the reason.", SEV["critical"][0]
+    elif not LIVE.get("connected"):
+        verdict, vcol = "None of tonight's test calls connected, so no bot behaviour was checked.", SEV["critical"][0]
+    elif LIVE.get("failed"):
+        verdict, vcol = (f"{LIVE['failed']} of {LIVE['connected']} connected test call(s) found a problem. "
+                         f"Each one is listed below with its call id and recording."), SEV["critical"][0]
+    else:
+        verdict, vcol = "Every connected test call passed its checks.", "#137333"
+    html = f"""<div style="margin:0;padding:0;background:#eef0f3">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#eef0f3;padding:20px 10px">
+<tr><td align="center">
+<table width="680" cellpadding="0" cellspacing="0" style="max-width:680px;width:100%;background:#fff;
+ border:1px solid {LINE};font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<tr><td style="padding:22px 26px 0">
+<div style="font-size:20px;font-weight:700;color:{INK}">UP voice-bot check (Rojgar Mitra)</div>
+<div style="font-size:12.5px;color:{MUTED};margin-top:4px">Daily automated report · Prompt Tuner ·
+ {time.strftime("%d %b %Y", time.gmtime(time.time() + 19800))}</div>
+<table width="100%" cellpadding="0" cellspacing="0" style="margin:16px 0 4px">
+<tr><td style="padding:13px 15px;background:{PANEL};border:1px solid {LINE};font-size:12.5px;
+ color:{INK};line-height:1.6">
+<b>What this is.</b> The UP helpline bots (the Rojgar Mitra front desk, which hands each caller to the
+job-seeker or the employer bot) get a few test calls every day. A test caller rings the helpline number,
+plays a job seeker or an employer, and each call is checked automatically: was the caller sent to the
+right bot, did the bot follow its steps, did it claim anything it did not do. Test calls come from our
+own test number; any job post a test call makes is removed straight after the run.
+</td></tr></table>
+<div style="font-size:13.5px;font-weight:700;color:{vcol};line-height:1.5;margin:10px 0 2px">
+{esc(verdict)}</div>
+</td></tr>
+{render_live()}
+<tr><td style="padding:18px 26px 24px">
+<div style="border-top:1px solid {LINE};padding-top:12px;font-size:11.5px;color:{MUTED};line-height:1.6">
+Sent automatically by the Prompt Tuner UP job (GitHub Actions, daily). <b>Passed</b> = every check on
+that call passed. <b>Problem found</b> = at least one check failed; open the recording to hear it.
+<b>Too short to judge</b> = the call ended before the flow could be checked.
+</div>
+</td></tr>
+</table></td></tr></table></div>"""
+    sys.stdout.write(html)
+    return 0
+
+
 def main():
+    if SCOPE == "up":
+        return main_up()
     highs = [i for i in ITEMS if prio(i) == "high"]
     clean = not CRIT and not MAJ
     if CRIT or MAJ:

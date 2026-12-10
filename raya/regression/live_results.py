@@ -64,6 +64,7 @@ DETECTOR_NAMES = {
     "toolschema_parity": "Tool set the same across sister bots",
     "fix_presence": "Earlier fixes still present in every bot",
     "input_coverage": "Bot uses what the campaign sends",
+    "up_routing": "Front desk sent the caller to the right bot",
 }
 
 UUID_RE = re.compile(r"\b([0-9a-f]{8})(?:-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?\b")
