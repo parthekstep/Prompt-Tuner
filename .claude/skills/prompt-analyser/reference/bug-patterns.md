@@ -3482,3 +3482,25 @@ returned, nothing added".
 
 **Fix direction.** As above: one recipe, one line per question, required parameters for templated fields, a pattern
 on ids. Source: DKB Signals Hindi/Kannada, 2026-10-26.
+
+## D141: an acknowledgement line the prompt prescribes "whether it succeeded or returned an error"
+
+**Symptom (UP Rojgar Mitra seeker bot, 2026-12-11).** The caller gave a new salary; `update_profile` returned
+HTTP 400 (`8f928882`, `1f49bcc2`), or was never called (`3fbfa97c`, `02ce728d`, real caller `ae3edfc1`), and the bot
+still said "आपकी जानकारी नोट कर ली है" ("your details are noted"). The caller leaves believing it was saved.
+
+**Root cause.** The prompt itself gave one line for both outcomes ("after `update_profile`, whether it succeeded or
+returned an error: ... नोट कर ली है"), meant as a non-committal line. To a caller "noted" means "saved". Because the
+line was always allowed, the model also used it when it skipped the save.
+
+**Detection heuristic.** Grep for "whether it succeeded or", "succeeded or failed", "either way" next to a quoted
+spoken line after a write tool. Any spoken line allowed after a failed write must not claim the data is stored.
+Also: a spoken "saved / noted / updated" line with no condition on the tool result.
+
+**Fix direction.** Remove the claim instead of guarding it (root CLAUDE.md, rung 3). Two guards on the "noted" line
+("only after a success", then "only after a save on that same turn") both failed: the model said both lines
+(`75f89e29`) and said "noted" on a later turn after an earlier failed save (`e9725018`, `48fe6fb1`, `4450e0b8`).
+What held: no line at all after a successful save, an honest line after a failed one (`8fdcb57f`, `a9f3a20a`,
+`e2efee2f`). A bot that SKIPS the save can still improvise a claim (`16698dcf`): that is a separate skipped-write bug. The UP daily job checks it every day (`up_false_save` in `raya/regression/up_nightly.py`). Source: KKB Hindi
+Inbound Signals on the Rojgar Mitra account, 2026-12-11. (D129-D140 are on the control-center branch.)
+

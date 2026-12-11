@@ -145,16 +145,31 @@ def false_saves(full):
                          if x.get("role") == "assistant" and str(x.get("content") or "").strip()), "")
             if SAVE_SAID.search(line) and not FAIL_SAID.search(line):
                 out.append((name, line.strip().replace("\n", " ")[:90]))
-    # 'saved/noted' in a call that never calls a write tool at all (3fbfa97c, 02ce728d: the caller gave
-    # a new salary, no update_profile, 'आपकी जानकारी नोट कर ली है'). A mid-call 'noted' followed by a
-    # real save later is normal, so only a call with NO write anywhere counts.
-    if not any((x.get("function") or {}).get("name") in WRITES for t in tr for x in (t.get("tool_calls") or [])):
-        for t in tr:
-            line = str(t.get("content") or "") if t.get("role") == "assistant" else ""
-            if line and re.search(r"जानकारी.{0,12}नोट कर (?:ली|लिया|दी|दिया)|सेव कर (?:दी|दिया|ली|लिया)|अपडेट कर (?:दी|दिया)|पोस्ट कर (?:दी|दिया)", line) \
-                    and not FAIL_SAID.search(line):
-                out.append(("nothing", line.strip().replace("\n", " ")[:90]))
-                break
+    # both the 'noted' line and the 'not recorded' line in one turn (75f89e29, 2026-12-11)
+    for t in tr:
+        line = str(t.get("content") or "") if t.get("role") == "assistant" else ""
+        if re.search(r"जानकारी नोट कर (?:ली|लिया)", line) and re.search(r"दर्ज नहीं हो", line):
+            out.append(("both", line.strip().replace("\n", " ")[:90]))
+            break
+    # a 'details noted/saved' line on a turn with no successful write since the caller last spoke
+    # (3fbfa97c, 02ce728d, ae3edfc1: no save at all; e9725018: an earlier failed save, then 'noted' on
+    # the salary turn with no save of its own). A mid-call 'noted' before a real save is not this line.
+    ok_since_user = False
+    for t in tr:
+        if t.get("role") == "user":
+            ok_since_user = False
+        for i_tc in (t.get("tool_calls") or []):
+            if (i_tc.get("function") or {}).get("name") in WRITES:
+                idx = tr.index(t)
+                res = next((str(x.get("content") or "") for x in tr[idx + 1:idx + 3] if x.get("role") == "tool"), "")
+                if res and not re.search(r"^\s*\[Error|request failed \(HTTP [45]\d\d", res):
+                    ok_since_user = True
+        line = str(t.get("content") or "") if t.get("role") == "assistant" else ""
+        if line and not ok_since_user and re.search(
+                r"जानकारी.{0,12}नोट कर (?:ली|लिया|दी|दिया)|सेव कर (?:दी|दिया|ली|लिया)|अपडेट कर (?:दी|दिया)|पोस्ट कर (?:दी|दिया)",
+                line) and not FAIL_SAID.search(line):
+            out.append(("nothing", line.strip().replace("\n", " ")[:90]))
+            break
     return out
 
 
@@ -196,11 +211,14 @@ def main():
     ap.add_argument("--max-cases", type=int, default=0)
     ap.add_argument("--hours", type=float, default=1.5, help="stop dialling after this long")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--route", default="", help="only cases whose expected route is this (KKB or DKB)")
+    ap.add_argument("--repeat", type=int, default=1, help="run each case this many times")
     a = ap.parse_args()
     base, tester_key, rm_key = keys()
     if not rm_key:
         sys.exit("%s is not set (environment or raya/.env)" % CFG["token_env"])
-    cases = CFG["cases"][:a.max_cases] if a.max_cases else CFG["cases"]
+    cases = [c for c in CFG["cases"] if not a.route or c["route"] == a.route] * max(1, a.repeat)
+    cases = cases[:a.max_cases] if a.max_cases else cases
 
     st, fd = api(rm_key, "GET", "/api/agent/" + CFG["front_desk"]["uuid"])
     fd10 = last10(fd.get("in_did")) if isinstance(fd, dict) else ""
@@ -265,7 +283,8 @@ def main():
             else:
                 det.append("  ok %s %s -> %s" % (day, up_uuid[:8], got))
             for name, line in false_saves(full if isinstance(full, dict) else {}):
-                what = "NOTHING WAS SAVED" if name == "nothing" else "%s FAILED" % name.upper().replace("_", " ")
+                what = {"nothing": "NOTHING WAS SAVED", "both": "ALSO SAID IT WAS NOT"}.get(
+                    name, "%s FAILED" % name.upper().replace("_", " "))
                 saves.append("  SAID SAVED BUT %s  %s %s %s" % (what, day, up_uuid, line))
     if not any(l.startswith("  NO HANDOFF") or l.startswith("  WRONG BOT") for l in det):
         det.append("  clean")

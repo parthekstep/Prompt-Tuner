@@ -10,6 +10,15 @@ Every prompt edit to KKB is logged here. Entry format:
 - **Ported from:** <source agent> (only for cross-agent ports)
 ```
 
+## 2026-12-11 - UP seeker bot: "your details are noted" only after a save that worked
+- **Where:** Rojgar Mitra account (Samadhan / UP common number), "KKB Hindi Inbound Signals" `bfb0830e`, reached through the front desk. Live-only prompt; no repo prompt file. Snapshots (git-ignored): `raya/snapshots/rojgar-mitra/KKB-inbound-live-20261211-pre-noted-fix.md` (before) and `-noted-fix.md` (after).
+- **Feedback/bug:** First UP daily run. After the caller gave a salary, the bot said "आपकी जानकारी नोट कर ली है" when `update_profile` had returned HTTP 400 (`8f928882`, `1f49bcc2`) and when it never called a save at all (`3fbfa97c`, `02ce728d`; real caller `ae3edfc1`). Cause: the Step 4 rule told it to say that line after `update_profile` "whether it succeeded or returned an error".
+- **Change:** Step 4, one rule (line 214 of the live prompt), after three attempts: the "noted" line is gone. After a successful `update_profile`: no line about the details, straight to the job offer or the close. After an `update_profile` on the same turn that returned an error: "ठीक है, [नाम] जी। अभी आपकी नई जानकारी पूरी तरह दर्ज नहीं हो पाई, आप बाद में इसी नंबर पर दोबारा बता सकते हैं।" and carry on. Never tell a returning caller their details were noted, saved or updated. (Attempts 1-3 kept "noted" for a successful save and failed: `75f89e29` said both lines; `e9725018`, `48fe6fb1`, `4450e0b8` said "noted" on a later turn after an earlier failed save.)
+- **Files:** live prompt of `bfb0830e` only.
+- **Verified (failed save -> honest line, no claim):** `8fdcb57f`, `a9f3a20a`, `e2efee2f` (final version); also `bdb77d71`, `82c01194`, `1d9141ef`, `a394e1c6`, `a4eaacef`, `b6881666`, `c9013606`, `3d0821a2` on the earlier versions, whose failed-save line was the same.
+- **Not verified:** the successful-save path (no line, then the job offer). The test line cannot save (its number has three seeker profiles; every update returns 400), so it waits for real traffic, which the UP daily check now reads: DEPLOYED, NOT VERIFIED.
+- **Still open:** when the bot skips `update_profile` altogether it can still improvise a claim: `16698dcf` ("आपकी जानकारी अपडेट कर दी गई है" with no save; the new role and salary were never saved). Real caller `f3ae40f5` ("नोट कर ली है" after the close, nothing saved). The skipped save is its own bug; not diagnosed yet.
+
 ## 2026-10-23 - A known minor ends the call
 - **Feedback/bug:** Aniket (Sanketika, 23 Oct): GET participant returning 400 `U18_NOT_ALLOWED` means the job board holds the caller as a minor, and the bot must decide from it. Our prompts never named that error: on calls where it came back the bots carried on, offered jobs and an account (`547f8b8a`), and on 2026-09-21 one created a profile and applied (`0754f5d2`).
 - **Change:** New section before the get_profile handling: on that error, say the existing under-18 line once and end the call; no job, account, consent or other tool.
