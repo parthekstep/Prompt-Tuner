@@ -3687,6 +3687,7 @@ empty result, the non-empty path is undemonstrated. Related false claim: "declin
 
 **Fix direction.** Make one sample take the non-empty path in full (row found, question, answer, tool call, result line,
 next step). Verified on `509fede0`, `e55954a9` (Hindi), `1fe42752`, `b55ad0b8` (Kannada). Source: KKB Slim, 2026-12-27.
+- **Seen again 2026-12-27 (KKB-Slim Kannada, 2 of 5 "no" calls, `0004d7f4`):** rule and sample call were both right. What worked was a reminder inside the tool result the bot reads just before it speaks (relay `next_step`), 6 of 6 after.
 
 ## D144: a lookup gets the wrong id because the parameter name does not match the row's field
 

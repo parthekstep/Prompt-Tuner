@@ -28,7 +28,7 @@
   },
   "speak_hold_message": false,
   "url_by_host": {
-    "jobs.rojgarmitra.org.in": "https://kkb-dashboard.vercel.app/api/request-status?server=gzb",
-    "dharwad-signals.bluedotseconomy.org": "https://kkb-dashboard.vercel.app/api/request-status?server=dharwad"
+    "jobs.rojgarmitra.org.in": "https://kkb-dashboard.vercel.app/api/request-status?server=gzb&bot=kkb",
+    "dharwad-signals.bluedotseconomy.org": "https://kkb-dashboard.vercel.app/api/request-status?server=dharwad&bot=kkb"
   }
 }
