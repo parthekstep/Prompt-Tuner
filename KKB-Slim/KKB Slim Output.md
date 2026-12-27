@@ -238,7 +238,14 @@ the call record instead: an inbound call carries caller_no / in_did, an outbound
 to_number / out_did. Any inbound-vs-outbound metric is computed there, not here.
 
 
-26. EXAMPLE OUTPUT — Below is an example of how all the above fields should be 
+26. requests_waiting: the meta.total returned by get_requests (employers waiting for the caller's answer). 0 if it
+    returned none, failed, or was never called. get_my_applications does not count here.
+27. requests_shown: how many of those the bot read out and asked the caller about, even when the same turn also
+    gave other news. Never less than requests_accepted + requests_declined. 0 if none.
+28. requests_accepted: how many accept_request calls returned status "success". Count tool results only.
+29. requests_declined: how many decline_request calls returned status "success". Count tool results only.
+
+30. EXAMPLE OUTPUT — Below is an example of how all the above fields should be 
     aggregated and returned for a single call. Use this exact structure:
 
 {
@@ -319,6 +326,10 @@ to_number / out_did. Any inbound-vs-outbound metric is computed there, not here.
   "service_offered": "TRRAIN Trust",
   "service_need_matched": "Placement",
   "jobs_interest": "Yes",
+  "requests_waiting": 0,
+  "requests_shown": 0,
+  "requests_accepted": 0,
+  "requests_declined": 0,
   "jobs_fetched": "Recommended",
   "jobs_offered_count": 2,
   "job_roles_offered": "Data Entry Operator, Computer Operator",

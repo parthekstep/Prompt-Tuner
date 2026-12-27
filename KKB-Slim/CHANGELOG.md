@@ -5,6 +5,16 @@ output prompts; the ONLY difference is the conversation prompt — a ground-up r
 against the master's ~224k. It exists to test whether prompt size is what the latency complaints
 are about. Not a language variant, so `/sync-check` must not treat it as a mirror.
 
+## 2026-12-27 - Open requests first: employer requests and accepted applications
+- **Feedback/bug:** Programme ask (Tushar, Vineela, 20 Dec): when an employer sends a request or accepts an application, the job seeker never finds out. Every bot should clear the caller's open requests first, then carry on as normal.
+- **Change:** new step 3.6 before the role check. `get_requests` (employers waiting for an answer): up to three, one per turn, with the job's details, the sentence saying the caller's name and number will be shared, then `accept_request` or `decline_request`. `get_my_applications`: one line when an employer accepted an application; also answers "what happened to my applications". Sample calls A and C show the step. Old call-history notes trimmed to offset the size.
+- **Tools (5 new):** the two lookups and `get_request_details` read the Signals server; accept and decline go through the relay described in the DKB entry of the same date, which must move when the backend changes that route.
+- **Call report:** `requests_waiting`, `requests_shown`, `requests_accepted`, `requests_declined`.
+- **Bugs found and fixed while testing:** request fetched but never asked (`73d4ba32`), "declined" said with nothing sent (`66709cd7`), accepted application not mentioned (`50585a2c`). Analyser D141, D143.
+- **Files:** `KKB Slim Hindi Signals.md` (173,215 to 174,936 bytes), `KKB Slim Kannada Signals.md` (176,423 to 178,301), `KKB Slim Output.md`, `raya/toolspecs/kkb_*.json`.
+- **Verified on test copies:** Hindi `509fede0` (yes), `50585a2c`, `e55954a9` (no); Kannada `1fe42752` (yes), `9118f512`, `b55ad0b8` (no); nothing waiting `a9f07eab`, `e02d6d23`. Backend checked each time.
+- **Verified on the live bots:** Hindi `9125a38b`, `dfce2c84` (yes), `93b7e4d2` (no); Kannada `08e09121` (yes), `111a8b97`, `f201f034` (no): request read first, answer saved on the backend, accepted application mentioned. No slower than the previous live version (median reply 2.8 to 3.0 s Hindi, 2.4 to 2.9 s Kannada; 3 calls each).
+
 ## 2026-11-09 - Tracker rows from the 26 Oct and 4-5 Nov campaigns
 - **Tracker r156/r157/r158/r159/r170 (Gaurav, 8 Nov; campaigns 26 Oct and 4-5 Nov):** the profile lookup failed on almost every campaign call (285 of 285 Hindi, 61 of 67 Kannada). The bot sees only "request failed (HTTP 400)", never the `U18_NOT_ALLOWED` name, so the under-18 rule could not fire; with no branch for a failed lookup the bot re-greeted (39 of 72 slim calls) and saved an age nobody said, mostly 25 (11 of 15 Hindi saves, 3 of 13 Kannada). A read-only lookup on 9 Nov showed the flag means "no usable age on file": callers who said 21 to 26 were flagged, and once their spoken age was saved the lookup returned them normally.
   - **Change:** a failed lookup is now a new caller: ask the age first as its own turn, never replay the greeting, end only when the caller says an age under 18, and save only the age they said. The under-18 section says what the error looks like and that it is not proof of a minor.

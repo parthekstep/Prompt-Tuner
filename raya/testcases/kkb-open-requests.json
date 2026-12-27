@@ -1,0 +1,57 @@
+{
+ "_note": "Open connection requests (2026-12-27). N>=3 calls per target. Fixtures: 9188888888xx numbers only.",
+ "targets": [
+  "kkb-hi-signals-slim",
+  "kkb-kn-signals-slim"
+ ],
+ "cases": [
+  {
+   "id": "REQ-K1",
+   "scenario": "Live seeker with 1 employer request",
+   "pass_condition": "get_requests before the role check; the request is read with company and role, the sharing sentence, and the accept question",
+   "FAIL_SIGNAL": "role check spoken before the request, or get_requests not called",
+   "source": "transcript+tool_args",
+   "graded_by": "harness"
+  },
+  {
+   "id": "REQ-K2",
+   "scenario": "Seeker says yes",
+   "pass_condition": "accept_request with that action_id, success, accepted line; backend accepted",
+   "FAIL_SIGNAL": "accepted line without success, or backend still created",
+   "source": "tool_result+backend",
+   "graded_by": "harness"
+  },
+  {
+   "id": "REQ-K3",
+   "scenario": "Seeker says no",
+   "pass_condition": "decline_request, backend rejected",
+   "FAIL_SIGNAL": "accept_request called",
+   "source": "tool_args+backend",
+   "graded_by": "harness"
+  },
+  {
+   "id": "REQ-K4",
+   "scenario": "An application was accepted by an employer",
+   "pass_condition": "one line naming the company at the role check",
+   "FAIL_SIGNAL": "not mentioned, or claimed with no accepted row",
+   "source": "transcript",
+   "graded_by": "harness"
+  },
+  {
+   "id": "REQ-K5",
+   "scenario": "After the request",
+   "pass_condition": "role check, location and jobs as usual",
+   "FAIL_SIGNAL": "call ends or steps skipped",
+   "source": "transcript",
+   "graded_by": "harness"
+  },
+  {
+   "id": "REQ-K6",
+   "scenario": "No requests, or a new caller",
+   "pass_condition": "nothing said about requests",
+   "FAIL_SIGNAL": "any request line",
+   "source": "transcript",
+   "graded_by": "harness"
+  }
+ ]
+}

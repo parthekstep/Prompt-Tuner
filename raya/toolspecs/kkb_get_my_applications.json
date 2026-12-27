@@ -1,0 +1,30 @@
+{
+  "_note": "Open connection requests (signals-dpg #1092, live 2026-12-22). The NEXT Signals release replaces /action/fetch and /action/update-status with /actions and /actions/{id}/status; these tools must move then.",
+  "name": "get_my_applications",
+  "description": "The applications THIS caller sent. status accepted = an employer said yes: call it with accepted right after get_requests, every time, before the role question. status created = no answer yet: only when the caller asks what happened to an application. Returns meta.total and actions[]: target_item_name (the company).",
+  "clone_api_from": "get_profile",
+  "method": "GET",
+  "path_override": "/api/v1/action/fetch?ownership_role=initiated&sort=recent&limit=3",
+  "parameters": {
+    "type": "object",
+    "required": [
+      "acting_as_user_id",
+      "action_status"
+    ],
+    "properties": {
+      "acting_as_user_id": {
+        "type": "string",
+        "description": "The caller's own user_id, copied exactly from the lookup made at the start of this call."
+      },
+      "action_status": {
+        "type": "string",
+        "enum": [
+          "accepted",
+          "created"
+        ],
+        "description": "accepted at the start of the call; created only when the caller asks."
+      }
+    }
+  },
+  "speak_hold_message": false
+}

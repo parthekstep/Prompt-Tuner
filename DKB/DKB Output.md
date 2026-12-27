@@ -1,5 +1,15 @@
 You are extracting structured data from a job verification and capture call with an Indian MSME employer. The call may be in Hindi, Hinglish, or Kannada.
 Extract the following fields:
+OPEN REQUESTS (people who applied and are waiting for the employer's answer)
+requests_waiting
+The meta.total returned by get_requests. 0 if it returned none, failed, or was never called.
+requests_shown
+How many applicants the bot described and asked the employer about. Never less than requests_accepted + requests_declined. 0 if none.
+requests_accepted
+How many accept_request calls returned status "success". Count tool results only, never what was said.
+requests_declined
+How many decline_request calls returned status "success". Count tool results only, never what was said.
+
 PHASE 1 — JOB FRESHNESS
 job_status
 Did the employer confirm the job is still open?

@@ -174,3 +174,8 @@
 - **2026-11-19_004550** — `pre-deploy-dkb-kn-signals-2026-11-19_004550` — auto snapshot before Raya deploy of DKB/DKB Kannada Signals.md _(9 files)_
 - **2026-11-19_004551** — `pre-deploy-dkb-hi-signals-ab-2026-11-19_004551` — auto snapshot before Raya deploy of DKB/DKB Hindi Signals.md _(9 files)_
 - **2026-11-19_004551** — `pre-deploy-dkb-kn-signals-ab-2026-11-19_004551` — auto snapshot before Raya deploy of DKB/DKB Kannada Signals.md _(9 files)_
+- **2026-12-27_031216** — `pre-open-requests` — before open connection requests step _(9 files)_
+- **2026-12-27_054514** — `pre-deploy-dkb-hi-signals-2026-12-27_054514` — auto snapshot before Raya deploy of DKB/DKB Hindi Signals.md _(9 files)_
+- **2026-12-27_054531** — `pre-deploy-dkb-kn-signals-2026-12-27_054531` — auto snapshot before Raya deploy of DKB/DKB Kannada Signals.md _(9 files)_
+- **2026-12-27_063925** — `pre-deploy-dkb-hi-signals-2026-12-27_063925` — auto snapshot before Raya deploy of DKB/DKB Hindi Signals.md _(9 files)_
+- **2026-12-27_063929** — `pre-deploy-dkb-kn-signals-2026-12-27_063929` — auto snapshot before Raya deploy of DKB/DKB Kannada Signals.md _(9 files)_

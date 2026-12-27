@@ -75,3 +75,6 @@
 - **2026-11-09_124815** — `pre-nov09-fixes` — before Gaurav 8 Nov rows _(3 files)_
 - **2026-11-09_125454** — `pre-deploy-kkb-hi-signals-slim-2026-11-09_125454` — auto snapshot before Raya deploy of KKB-Slim/KKB Slim Hindi Signals.md _(3 files)_
 - **2026-11-09_125455** — `pre-deploy-kkb-kn-signals-slim-2026-11-09_125455` — auto snapshot before Raya deploy of KKB-Slim/KKB Slim Kannada Signals.md _(3 files)_
+- **2026-12-27_031216** — `pre-open-requests` — before open connection requests step _(3 files)_
+- **2026-12-27_052441** — `pre-deploy-kkb-hi-signals-slim-2026-12-27_052441` — auto snapshot before Raya deploy of KKB-Slim/KKB Slim Hindi Signals.md _(3 files)_
+- **2026-12-27_052501** — `pre-deploy-kkb-kn-signals-slim-2026-12-27_052501` — auto snapshot before Raya deploy of KKB-Slim/KKB Slim Kannada Signals.md _(3 files)_

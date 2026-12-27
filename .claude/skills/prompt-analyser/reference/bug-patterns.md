@@ -3645,3 +3645,92 @@ is this bug.
 **Fix direction.** One line that is true either way after `update_profile` ("ठीक है, [नाम] जी, आपकी जानकारी नोट कर ली
 है।"), and the save-failed line scoped to `create_profile` only (remedy ladder rung 3). Verified on `514e9f99`.
 Source: Rojgar Mitra KKB Hindi Inbound Signals, 2026-12-01.
+
+## D141: a new step is skipped because the sample calls still show the old path
+
+**Symptoms (KKB Slim Hindi, test copy, 27 Dec 2026).** A new silent step (3.6, look up open requests) was added
+between the profile fetch and the role check. On the first call the bot never made the lookup and went straight to the
+role check. Sample calls A and C both showed `get_profile` followed directly by the role check.
+
+**Detection heuristic.** After adding or moving a step, read every worked call that passes through that point. A
+sample that goes from the step before to the step after without the new one is this bug. Also check older lines that
+name what comes next ("speak the role check next").
+
+**Fix direction.** Put the new step into every sample call and every "next" pointer, in every language, in the same
+change. A special case of D50. Source: KKB Slim, 2026-12-27.
+
+## D142: the second item in a list is described with the first item's details
+
+**Symptoms (DKB Hindi, test copy, 27 Dec 2026).** The bot reads applicants out one at a time, with a details lookup
+for each. For the second applicant it made no lookup and repeated the first one's study and experience as fact
+(`13bcf1d3`). It also dropped the consent sentence the second time.
+
+**Detection heuristic.** For any loop over tool rows: is the per-item lookup stated for EVERY item, and placed in the
+order after the previous answer? On calls: the number of details lookups must equal the number of items described, and
+each id must match the row.
+
+**Fix direction.** State the full order after an answer (action, next lookup, then one spoken turn), say the consent
+sentence belongs to every item, and repeat the reminder in the accept and decline tool descriptions, which are read at
+that moment. **That was not enough:** one Kannada call in nine still skipped it (`a9a1d30d`). What worked was putting the
+step in the tool RESULT (`next_step`, added by the relay), the last thing read before speaking: six of six since
+(`feb06e2c`, `65203caa`, `a4b7d82b`, `2bafd333`, `2c0de56f`, `a5a75c1c`). Source: DKB, 2026-12-27.
+
+## D143: the bot fetches something it owes the caller, then never says it
+
+**Symptoms (KKB Slim Hindi, test copy, 27 Dec 2026).** `get_requests` returned one waiting request and its details were
+fetched, but the bot went on to the role check and never asked (`73d4ba32`). After that was fixed, the accepted
+application it had also fetched was dropped (`50585a2c`, `9118f512`). Every sample call that reached this step showed
+the lookups coming back EMPTY.
+
+**Detection heuristic.** For each lookup step, find a worked call where it returns something. If every sample shows the
+empty result, the non-empty path is undemonstrated. Related false claim: "declined" said with no tool call (`66709cd7`).
+
+**Fix direction.** Make one sample take the non-empty path in full (row found, question, answer, tool call, result line,
+next step). Verified on `509fede0`, `e55954a9` (Hindi), `1fe42752`, `b55ad0b8` (Kannada). Source: KKB Slim, 2026-12-27.
+
+## D144: a lookup gets the wrong id because the parameter name does not match the row's field
+
+**Symptoms (DKB Kannada, test copy, 27 Dec 2026).** `get_request_details` had a parameter called `item_id`; the row
+carries `action_id` and `source_item_id`. The bot sent the `action_id` both times, got an empty 200, and read the
+applicant out with no study or experience (`276f2604`). No error appeared anywhere.
+
+**Detection heuristic.** For each id parameter filled from an earlier result: is it named exactly like the field it is
+copied from? On calls: an empty lookup by id whose id appears in the earlier result under another field name.
+
+**Fix direction.** Rename the parameter to the source field (`source_item_id`) and name the wrong one in its
+description. Verified on `eaba1684`, `196e4a7d`, `9aa8d957`, `8cbcc38b`. Source: DKB Kannada, 2026-12-27.
+
+## D145: a tool description says "when to call" more narrowly than the prompt does
+
+**Symptoms (DKB Kannada, LIVE bot, 27 Dec 2026).** The bot told an owner "fifteen people" near them are looking for this
+work with no `get_candidate_count` call (`fe6bd377`; also `196e4a7d`, `9aa8d957` on a test copy). The prompt asks for the
+count on existing postings too, but the tool description said only "right after create_job returned the posted item".
+
+**Detection heuristic.** Compare every tool's description with every place the prompt calls it. A "call it after X"
+that leaves out a second use is this bug. On calls: a number of people spoken with no count result before it.
+
+**Fix direction.** List every moment in the tool description and say there that the number comes only from the result.
+Source: DKB, 2026-12-27.
+
+## D146: two items share the same question word for word, and the call loops on it
+
+**Symptoms (DKB Hindi, test copy, 27 Dec 2026).** An owner had two postings for the same role. The "still need people?"
+line for the second was identical to the first, and after each yes the bot asked it again, for 7 and 15 minutes
+(`5f175f66`, `cda04533`).
+
+**Detection heuristic.** In any loop over items, fill the spoken line with two items whose key field is equal. If the
+two lines come out identical, this can loop. On calls: the same bot line three times in a row, each time answered.
+
+**Fix direction.** Give later items their own line that names what differs, and make the reply to the answer a tool
+call rather than speech. No repeat in seven calls after the fix, including `67ed4b62`, `42bf2c24`. Source: DKB, 2026-12-27.
+
+## D147: a new step about an item makes the next step treat that item as already covered
+
+**Symptoms (DKB Kannada, 27 Dec 2026).** After the new applicants step, the bot opened the postings step with the
+"you have another posting" line, so the posting people had applied to was never asked about (`a9a1d30d`, `4f74db16`).
+
+**Detection heuristic.** Where step B loops over items and a new step A mentions one of them, check that A's exit names
+the exact first line of B. On calls: the number of "still needed?" questions must equal the number of live postings.
+
+**Fix direction.** Quote B's opening line at the point where A ends, and say nothing in B has been covered yet. Six of
+six since. Source: DKB, 2026-12-27.

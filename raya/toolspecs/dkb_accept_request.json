@@ -1,0 +1,38 @@
+{
+  "_note": "Open connection requests (signals-dpg #1092, live 2026-12-22). The NEXT Signals release replaces /action/fetch and /action/update-status with /actions and /actions/{id}/status; these tools must move then. Goes through the relay in the kkb-dashboard repo (api/request-status.js) because Raya sends an object and Signals takes an array.",
+  "name": "accept_request",
+  "description": "Accept ONE request. This shares both sides' name and number, so call it only after the caller heard that and clearly said yes to THIS request in this call. It happened only if the result shows results[0].status = success. If another request is still waiting, call get_request_details for that next one before you speak again.",
+  "clone_api_from": "get_employer",
+  "method": "POST",
+  "parameters": {
+    "type": "object",
+    "required": [
+      "action_id",
+      "acting_as_user_id"
+    ],
+    "properties": {
+      "action_id": {
+        "type": "string",
+        "description": "The action_id of the request, copied exactly from this call's get_requests result. Never invent or shorten it."
+      },
+      "acting_as_user_id": {
+        "type": "string",
+        "description": "The caller's own user_id, copied exactly from the lookup made at the start of this call."
+      }
+    }
+  },
+  "payload_template": {
+    "action_id": "{{action_id}}",
+    "action_status": "accepted",
+    "acting_as_user_id": "{{acting_as_user_id}}",
+    "consent": {
+      "acknowledged": true,
+      "version": 1
+    }
+  },
+  "speak_hold_message": false,
+  "url_by_host": {
+    "jobs.rojgarmitra.org.in": "https://kkb-dashboard.vercel.app/api/request-status?server=gzb",
+    "dharwad-signals.bluedotseconomy.org": "https://kkb-dashboard.vercel.app/api/request-status?server=dharwad"
+  }
+}

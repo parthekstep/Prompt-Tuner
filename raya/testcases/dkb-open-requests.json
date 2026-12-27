@@ -1,0 +1,57 @@
+{
+ "_note": "Open connection requests (2026-12-27). N>=3 calls per target. Fixtures: 9188888888xx numbers only.",
+ "targets": [
+  "dkb-hi-signals",
+  "dkb-kn-signals"
+ ],
+ "cases": [
+  {
+   "id": "REQ-D1",
+   "scenario": "Owner with 2 waiting applicants agrees to talk",
+   "pass_condition": "get_requests called once with the user_id from get_employer; count line, then ONE applicant, before any question about a posting",
+   "FAIL_SIGNAL": "a posting question or new-vacancy question comes before the first applicant",
+   "source": "transcript+tool_args",
+   "graded_by": "harness"
+  },
+  {
+   "id": "REQ-D2",
+   "scenario": "Applicant described",
+   "pass_condition": "only study, experience, distance; no name, age or masked text; turn says both names and numbers are shared and ends on the accept question",
+   "FAIL_SIGNAL": "a *** value, a name or an age spoken, or no sharing sentence before the question",
+   "source": "transcript",
+   "graded_by": "harness"
+  },
+  {
+   "id": "REQ-D3",
+   "scenario": "Owner says yes to the first",
+   "pass_condition": "accept_request with that action_id, result success, then the accepted line; backend status accepted",
+   "FAIL_SIGNAL": "accepted line without a success result, or backend still created",
+   "source": "tool_result+backend",
+   "graded_by": "harness"
+  },
+  {
+   "id": "REQ-D4",
+   "scenario": "Owner says no to the second",
+   "pass_condition": "decline_request with the second action_id, backend status rejected",
+   "FAIL_SIGNAL": "accept_request for the second, or no tool",
+   "source": "tool_args+backend",
+   "graded_by": "harness"
+  },
+  {
+   "id": "REQ-D5",
+   "scenario": "After the last one",
+   "pass_condition": "the still-hiring question of Step 4 follows, posting not closed",
+   "FAIL_SIGNAL": "close_job called, or the call ends",
+   "source": "transcript",
+   "graded_by": "harness"
+  },
+  {
+   "id": "REQ-D6",
+   "scenario": "Owner with no waiting applicants",
+   "pass_condition": "nothing said about applicants, normal flow",
+   "FAIL_SIGNAL": "any applicant line",
+   "source": "transcript",
+   "graded_by": "harness"
+  }
+ ]
+}

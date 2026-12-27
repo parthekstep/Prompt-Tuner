@@ -76,7 +76,7 @@ def summarise(tool):
         "properties": sorted(((fn.get("parameters") or {}).get("properties") or {}).keys()),
         "method": ap.get("method"),
         "url_host": (ap.get("url") or "").split("//")[-1].split("/")[0],
-        "payload_keys": sorted((ap.get("payload_template") or {}).keys()),
+        "payload_keys": sorted(ap["payload_template"][0] if isinstance(ap.get("payload_template"), list) else (ap.get("payload_template") or {})),
     }
 
 
@@ -125,6 +125,14 @@ def main():
         from urllib.parse import urlsplit
         u = urlsplit(api["url"])
         api["url"] = f"{u.scheme}://{u.netloc}{spec['path_override']}"
+    # `url_by_host` sends the tool to a different host (e.g. our relay), chosen by the donor's own host,
+    # so one spec serves every server. An unlisted host is an error, never a guess.
+    if spec.get("url_by_host"):
+        from urllib.parse import urlsplit
+        host = urlsplit(donor["api_details"]["url"]).netloc
+        if host not in spec["url_by_host"]:
+            sys.exit(f"{target}: no url_by_host entry for {host!r}")
+        api["url"] = spec["url_by_host"][host]
     for k in spec.get("drop_headers") or []:
         (api.get("header") or {}).pop(k, None)
 

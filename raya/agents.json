@@ -113,6 +113,8 @@
   },
   {
    "id": "kkb-hi-signals-slim",
+   "proven_prompt_bytes": 174936,
+   "size_evidence": "tools fired on live calls 9125a38b, 93b7e4d2, dfce2c84, 2026-12-27",
    "file": "KKB-Slim/KKB Slim Hindi Signals.md",
    "agent": "KKB-Slim",
    "language": "hi",
@@ -134,6 +136,8 @@
   },
   {
    "id": "kkb-kn-signals-slim",
+   "proven_prompt_bytes": 178301,
+   "size_evidence": "tools fired on live calls 111a8b97, 08e09121, f201f034, 2026-12-27",
    "file": "KKB-Slim/KKB Slim Kannada Signals.md",
    "agent": "KKB-Slim",
    "language": "kn",
@@ -453,6 +457,8 @@
   },
   {
    "id": "dkb-hi-signals",
+   "proven_prompt_bytes": 38544,
+   "size_evidence": "tools fired on live calls 2c0de56f, 2026-12-27",
    "file": "DKB/DKB Hindi Signals.md",
    "agent": "DKB",
    "language": "hi",
@@ -518,6 +524,8 @@
   },
   {
    "id": "dkb-kn-signals",
+   "proven_prompt_bytes": 39619,
+   "size_evidence": "tools fired on live calls 2bafd333, a5a75c1c, 2026-12-27",
    "file": "DKB/DKB Kannada Signals.md",
    "agent": "DKB",
    "language": "kn",

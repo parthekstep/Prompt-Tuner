@@ -10,6 +10,21 @@ Every prompt edit to DKB is logged here. Entry format:
 - **Ported from:** <source agent> (only for cross-agent ports)
 ```
 
+## 2026-12-27 - Open requests first: the owner hears who applied, and says yes or no
+- **Feedback/bug:** Programme ask (Tushar, Vineela, 20 Dec): when someone applies, the other side never finds out, so the connection dies. Every bot should clear the caller's open requests first, then carry on as normal.
+- **Change:** new Step 3A between the two-minute question and the postings. `get_requests` once; up to three applicants, one per turn, each with their own `get_request_details`; the sentence saying both sides get each other's name and number; then `accept_request` or `decline_request`. Unsure = left open. Accepting does not close the posting. Under 18s are refused by the backend.
+- **Tools (4 new):** `get_requests`, `get_request_details` read the Signals server; `accept_request`, `decline_request` go through a small relay (`https://kkb-dashboard.vercel.app/api/request-status`) because Raya sends one object and the backend accepts only a list. The relay stores nothing. **It must move when the backend release that replaces `/action/update-status` lands.**
+- **Call report:** `requests_waiting`, `requests_shown`, `requests_accepted`, `requests_declined`.
+- **Also fixed here:**
+  - Invented number of job seekers, on the LIVE Kannada bot too (`fe6bd377`: "fifteen people", no lookup). The `get_candidate_count` description covered only new postings; it now covers existing ones (D145).
+  - The same "still need people?" question repeated when an owner has two postings for the same role (`cda04533`, 15 minutes, test copy). Later postings now have their own line (D146).
+  - A plain "no" to "still need people?" was answered "noted" with no `close_job` call, so the posting stayed up (`a93bcb07` Hindi, `1a10e33a` Kannada, live). Step 4a now makes the call the whole reply.
+  - The second applicant described without a lookup, and the first posting skipped (`a9a1d30d`, Kannada test copy; posting also `4f74db16`). The relay's reply now carries the "look up the next person first" step, and Step 3A names the exact first posting question (D142, D147).
+- **Not fixed (older):** the benefits question of 4c is skipped when the posting has no benefits field, also on the previous live version (`5000b0f8`).
+- **Files:** `DKB Hindi Signals.md` (33,749 to 38,544 bytes), `DKB Kannada Signals.md` (34,802 to 39,619), `DKB Output.md`, `raya/toolspecs/dkb_*.json`.
+- **Verified on test copies:** Hindi `67ed4b62`, `163890e4`, `28e4a4c4`, `50d9a7b8`; Kannada `42bf2c24`, `4f74db16`, `8cbcc38b`, `eaba1684` (one accepted, one declined, backend checked each time). No requests waiting: `7500020d`, `438381c1`, `72947fc0`.
+- **Verified on the live bots:** Hindi `2c0de56f` (final version), `5e7e0227`, `a06617e0`; Kannada `2bafd333`, `a5a75c1c` (final version), `1a10e33a`: one accepted, one declined, both saved on the backend. The second posting closed on a "no": `2c0de56f`, `2bafd333`, `a5a75c1c`; test copies `a4b7d82b`, `feb06e2c`, `65203caa`. No requests waiting: `7b2534c9`, `a93bcb07`.
+
 ## 2026-12-01 - Rojgar Mitra account (Samadhan common number): wording, PIN, handoff fixes
 - **Where:** the Samadhan / UP common-number bots on the separate "Rojgar Mitra" Raya account (not the Onest account in `raya/agents.json`): front desk "Rojgar Mitra Front Desk" `f20dd804` (asks seeker or employer, then `route_to_agent`), "KKB Hindi Inbound Signals" `bfb0830e`, "DKB Hindi Inbound Signals" `30df3806`.
 - **Feedback/bug:** Samadhan (via Aryan / Parth Shah): call it only "Rojgar Mitra" (no KKB / DKB names), no double introduction, no lag, no EkStep in the terms, PIN code not captured.

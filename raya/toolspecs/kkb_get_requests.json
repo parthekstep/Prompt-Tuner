@@ -1,0 +1,21 @@
+{
+  "_note": "Open connection requests (signals-dpg #1092, live 2026-12-22). The NEXT Signals release replaces /action/fetch and /action/update-status with /actions and /actions/{id}/status; these tools must move then.",
+  "name": "get_requests",
+  "description": "Employers who sent THIS caller a request and are waiting for the caller's yes or no. Call it right after get_profile returns a live profile. Returns meta.total and actions[]: action_id, source_item_id (the job), source_item_name (the company), requirements_snapshot.",
+  "clone_api_from": "get_profile",
+  "method": "GET",
+  "path_override": "/api/v1/action/fetch?ownership_role=received&action_status=created&sort=recent&limit=3",
+  "parameters": {
+    "type": "object",
+    "required": [
+      "acting_as_user_id"
+    ],
+    "properties": {
+      "acting_as_user_id": {
+        "type": "string",
+        "description": "The caller's own user_id, copied exactly from the lookup made at the start of this call."
+      }
+    }
+  },
+  "speak_hold_message": false
+}

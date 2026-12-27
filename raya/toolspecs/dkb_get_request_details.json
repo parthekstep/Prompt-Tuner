@@ -1,0 +1,29 @@
+{
+  "_note": "Open connection requests (signals-dpg #1092, live 2026-12-22). The NEXT Signals release replaces /action/fetch and /action/update-status with /actions and /actions/{id}/status; these tools must move then.",
+  "name": "get_request_details",
+  "description": "What the applicant has studied and done. Call silently before reading that one request out. Masked values (***) are unknown: never speak them.",
+  "clone_api_from": "get_employer",
+  "method": "POST",
+  "path_override": "/api/v1/network/item/fetch_local",
+  "parameters": {
+    "type": "object",
+    "required": [
+      "source_item_id"
+    ],
+    "properties": {
+      "source_item_id": {
+        "type": "string",
+        "description": "The row's source_item_id from get_requests, copied exactly. NOT its action_id: an action_id returns nothing."
+      }
+    }
+  },
+  "payload_template": {
+    "item_network": "blue_dot",
+    "item_domain": "seeker",
+    "item_type": "profile_1.0",
+    "item_id": "{{source_item_id}}",
+    "limit": 1,
+    "offset": 0
+  },
+  "speak_hold_message": false
+}

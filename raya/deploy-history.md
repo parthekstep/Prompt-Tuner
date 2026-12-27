@@ -1533,3 +1533,9 @@ to the same number — the first writing the memory, the second consuming it.
 2026-11-19 00:45:51 · prod · dkb-kn-signals-ab · 4179157d-f8c7-4166-ae38-3431267af298 · DKB/DKB Kannada Signals.md · sha256:97725523 · snapshot:pre-deploy-dkb-kn-signals-ab-2026-11-19_004551 · deployed
 2026-11-19 00:45:52 · prod · kkb-hi-in-signals · 3f521174-574d-43ca-a9be-081849373c18 · KKB/KKB Placeholder Inbound Signals.md · sha256:602e5885 · snapshot:pre-deploy-kkb-hi-in-signals-2026-11-19_004552 · deployed
 2026-11-19 00:57:05 · prod · kkb-hi-in-signals · 3f521174-574d-43ca-a9be-081849373c18 · KKB/KKB Placeholder Inbound Signals.md · sha256:a7cd2e0b · snapshot:pre-deploy-kkb-hi-in-signals-2026-11-19_005705 · deployed
+2026-12-27 05:24:42 · prod · kkb-hi-signals-slim · 140d13ca-c80f-47c4-9454-5edb3fd38c96 · KKB-Slim/KKB Slim Hindi Signals.md · sha256:f8785cab · snapshot:pre-deploy-kkb-hi-signals-slim-2026-12-27_052441 · deployed
+2026-12-27 05:25:01 · prod · kkb-kn-signals-slim · bd4dfd44-a0c5-4d37-9b49-f8c186c901c1 · KKB-Slim/KKB Slim Kannada Signals.md · sha256:cc414b78 · snapshot:pre-deploy-kkb-kn-signals-slim-2026-12-27_052501 · deployed
+2026-12-27 05:45:14 · prod · dkb-hi-signals · fabda71d-af75-4ddd-8cf1-fa35c827f753 · DKB/DKB Hindi Signals.md · sha256:92053a4d · snapshot:pre-deploy-dkb-hi-signals-2026-12-27_054514 · deployed
+2026-12-27 05:45:31 · prod · dkb-kn-signals · 847a85e2-c5c8-4727-9918-f1db9efad05d · DKB/DKB Kannada Signals.md · sha256:9fb824a2 · snapshot:pre-deploy-dkb-kn-signals-2026-12-27_054531 · deployed
+2026-12-27 06:39:26 · prod · dkb-hi-signals · fabda71d-af75-4ddd-8cf1-fa35c827f753 · DKB/DKB Hindi Signals.md · sha256:9754470f · snapshot:pre-deploy-dkb-hi-signals-2026-12-27_063925 · deployed
+2026-12-27 06:39:30 · prod · dkb-kn-signals · 847a85e2-c5c8-4727-9918-f1db9efad05d · DKB/DKB Kannada Signals.md · sha256:325ed4bb · snapshot:pre-deploy-dkb-kn-signals-2026-12-27_063929 · deployed

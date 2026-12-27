@@ -50,7 +50,8 @@ AGENT_BLURB = {
 }
 # Agents whose callers are job-seekers (vs employers) — drives the seeker-only checks.
 SEEKER_AGENTS = ("KKB", "Maya", "TRRAIN")
-DIRECTION_BLURB = {"outbound": "the bot phones the person", "inbound": "the person phones the bot"}
+DIRECTION_BLURB = {"outbound": "the bot phones the person", "inbound": "the person phones the bot",
+                   "both": "calls go both ways"}
 BACKEND_BLURB = {"signals": "new Signals DPG backend", "dhiway": "older Dhiway/ONEST backend"}
 
 
