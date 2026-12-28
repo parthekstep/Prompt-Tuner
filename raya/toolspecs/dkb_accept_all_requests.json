@@ -1,0 +1,37 @@
+{
+  "_note": "Bulk accept (Tushar, 2026-12-27). Goes through the relay (kkb-dashboard api/request-status.js, all=1), which reads the owner's waiting applicants itself: the ids never pass through the model. Must move with the other request tools when Signals replaces /action/update-status.",
+  "name": "accept_all_requests",
+  "description": "Accept EVERY waiting applicant at once. This shares the owner's name and number with all of them, so call it only after the owner heard how many people it is and that numbers will be shared, and then clearly said yes to accepting everyone together. A no, \"one by one\" or an unclear answer is not a yes. Never after a request was declined or kept open in this call. Returns accepted (how many were saved) and not_saved.",
+  "clone_api_from": "get_employer",
+  "method": "POST",
+  "parameters": {
+    "type": "object",
+    "required": [
+      "people_told",
+      "acting_as_user_id"
+    ],
+    "properties": {
+      "people_told": {
+        "type": "integer",
+        "description": "How many waiting people you just told the owner about: meta.total from get_requests."
+      },
+      "acting_as_user_id": {
+        "type": "string",
+        "description": "The caller's own user_id, copied exactly from the lookup made at the start of this call."
+      }
+    }
+  },
+  "payload_template": {
+    "people_told": "{{people_told}}",
+    "acting_as_user_id": "{{acting_as_user_id}}",
+    "consent": {
+      "acknowledged": true,
+      "version": 1
+    }
+  },
+  "speak_hold_message": false,
+  "url_by_host": {
+    "jobs.rojgarmitra.org.in": "https://kkb-dashboard.vercel.app/api/request-status?server=gzb&all=1",
+    "dharwad-signals.bluedotseconomy.org": "https://kkb-dashboard.vercel.app/api/request-status?server=dharwad&all=1"
+  }
+}

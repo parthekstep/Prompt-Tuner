@@ -1,10 +1,9 @@
 {
- "_note": "How many job seekers near this posting are looking for this kind of work (Tushar, 2026-10-23: tell the employer how many matching candidates there are, never who). signals-search over seeker profiles, anchored on the employer's own job posting, narrowed by the role words, within 20 km of the posting. Only message.meta.total is used; names come back masked and are never spoken. Probes 2026-10-23: gzb machine operator 175, electrician 387, helper 8; dwd fitter 846-864. A combined role ('Electrician | Fitter') returns 0 because every word must match, so the role is ONE kind of work. Headers cloned from create_job (x-acting-org-id dropped), so no key is stored in this repo.",
+ "_note": "How many job seekers near this posting are looking for this kind of work (Tushar, 2026-10-23: tell the employer how many matching candidates there are, never who). signals-search over seeker profiles, anchored on the employer's own job posting, narrowed by the role words, within 20 km of the posting. Only message.meta.total is used; names come back masked and are never spoken. Probes 2026-10-23: gzb machine operator 175, electrician 387, helper 8; dwd fitter 846-864. A combined role ('Electrician | Fitter') returns 0 because every word must match, so the role is ONE kind of work. Headers cloned from create_job (x-acting-org-id dropped), so no key is stored in this repo. 2026-12-28: goes through the relay (kkb-dashboard api/candidate-count.js), which returns only {total, count_line}: the spoken line exists nowhere else, so a number cannot be said without the lookup (D145).",
  "name": "get_candidate_count",
- "description": "How many job seekers within 20 km of this job are looking for this kind of work. Call it at BOTH moments: right after create_job returned the posted item, and for an existing posting that is still needed once nothing is left to ask about it. Each time before you speak. The number of people is said ONLY from this result: no call for this posting, no number and no count line. job_id = the item_id of that posting; role = ONE kind of work in plain English (\"machine operator\", \"helper\"), never two roles and never a '|'. Read only message.meta.total. The result also carries masked profile fields: never speak a name, age, place or any other detail from it.",
+ "description": "How many job seekers within 20 km of this job are looking for this kind of work. Call it at BOTH moments: right after create_job returned the posted item, and for an existing posting that is still needed once nothing is left to ask about it. Each time before you speak. It returns total and count_line, the only line in which a number of job seekers may be said: no call for this posting, no line and no number. job_id = the item_id of that posting; role = ONE kind of work in plain English (\"machine operator\", \"helper\"), never two roles and never a '|'.",
  "clone_api_from": "create_job",
  "method": "POST",
- "path_override": "/signals-search/v1/search",
  "drop_headers": [
   "x-acting-org-id"
  ],
@@ -27,30 +26,12 @@
   }
  },
  "payload_template": {
-  "context": {
-   "messageId": "dkb-candidates",
-   "networkId": "blue_dot",
-   "domain": "seeker",
-   "itemType": "profile_1.0"
-  },
-  "message": {
-   "intent": {
-    "item": {
-     "id": "{{job_id}}"
-    },
-    "textSearch": "{{role}}",
-    "spatial": [
-     {
-      "op": "s_dwithin",
-      "distanceMeters": 20000
-     }
-    ]
-   },
-   "pagination": {
-    "limit": 1,
-    "offset": 0
-   }
-  }
+  "job_id": "{{job_id}}",
+  "role": "{{role}}"
  },
- "speak_hold_message": false
+ "speak_hold_message": false,
+ "url_by_host": {
+  "jobs.rojgarmitra.org.in": "https://kkb-dashboard.vercel.app/api/candidate-count?server=gzb&lang=hi",
+  "dharwad-signals.bluedotseconomy.org": "https://kkb-dashboard.vercel.app/api/candidate-count?server=dharwad&lang=kn"
+ }
 }

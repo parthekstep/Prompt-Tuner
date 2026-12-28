@@ -3735,3 +3735,24 @@ the exact first line of B. On calls: the number of "still needed?" questions mus
 
 **Fix direction.** Quote B's opening line at the point where A ends, and say nothing in B has been covered yet. Six of
 six since. Source: DKB, 2026-12-27.
+
+## D148: a line with a number in it is spoken without the lookup that gives the number
+**Symptom.** The bot says "fourteen people near you are looking for this work" with no lookup in the call (DKB Kannada `717c128c`,
+`e9a6c5ee`). The rule "never from memory" was already written three times.
+
+**Root cause.** The full sentence, with a blank for the number, sits in the prompt. It can be completed without the tool.
+
+**Detection heuristic.** Any quoted line whose blank is filled by a tool result, where nothing breaks if the tool is skipped. On calls:
+the line spoken with no matching tool call before it.
+
+**Fix direction.** Do not add another warning. Take the sentence out of the prompt and return it from the tool (a relay if the
+backend cannot). Source: DKB, 2026-12-28.
+
+## D149: an either/or question where "yes" gets taken as consent
+**Symptom.** "All together, or one by one?" answered "yes, do it" → everyone accepted and numbers shared (`a9e523a9`, `ab33888e`),
+although the prompt said a bare yes was not enough.
+
+**Detection heuristic.** A question offering two options where one shares data or cannot be undone, and callers often answer "yes".
+
+**Fix direction.** Mention both options, then ask ONE yes/no question about the option that needs consent, and say what "no" leads
+to. Never put it in the same turn as another yes/no question (`8d2fdc8a`). Source: DKB, 2026-12-28.

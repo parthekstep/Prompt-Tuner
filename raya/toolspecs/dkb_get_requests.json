@@ -1,10 +1,9 @@
 {
-  "_note": "Open connection requests (signals-dpg #1092, live 2026-12-22). The NEXT Signals release replaces /action/fetch and /action/update-status with /actions and /actions/{id}/status; these tools must move then.",
+  "_note": "Open connection requests (signals-dpg #1092, live 2026-12-22). The NEXT Signals release replaces /action/fetch and /action/update-status with /actions and /actions/{id}/status; these tools must move then. 2026-12-28: goes through the relay (kkb-dashboard api/waiting-requests.js), which adds next_step (yes to talk first; look each person up) and trims the rows.",
   "name": "get_requests",
-  "description": "The job seekers who applied to this owner's postings and are still waiting for an answer. Call once, silently, right after the owner agrees to talk. Returns meta.total and actions[]: action_id, source_item_id (the applicant), target_item_id (the posting), distance_m. Names come back masked: never speak them.",
+  "description": "The job seekers who applied to this owner's postings and are still waiting for an answer. Call once, silently, right after the owner agrees to talk. Returns meta.total (everyone waiting) and actions[], the newest three: action_id, source_item_id (the applicant), target_item_id (the posting), distance_m; the first row also has applicant (that person's study and work). Follow its next_step.",
   "clone_api_from": "get_employer",
   "method": "GET",
-  "path_override": "/api/v1/action/fetch?ownership_role=received&action_status=created&action_type=apply&sort=recent&limit=5",
   "parameters": {
     "type": "object",
     "required": [
@@ -17,5 +16,9 @@
       }
     }
   },
-  "speak_hold_message": false
+  "speak_hold_message": false,
+  "url_by_host": {
+    "jobs.rojgarmitra.org.in": "https://kkb-dashboard.vercel.app/api/waiting-requests?server=gzb",
+    "dharwad-signals.bluedotseconomy.org": "https://kkb-dashboard.vercel.app/api/waiting-requests?server=dharwad"
+  }
 }

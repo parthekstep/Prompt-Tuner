@@ -4,9 +4,9 @@ OPEN REQUESTS (people who applied and are waiting for the employer's answer)
 requests_waiting
 The meta.total returned by get_requests. 0 if it returned none, failed, or was never called.
 requests_shown
-How many applicants the bot described and asked the employer about. Never less than requests_accepted + requests_declined. 0 if none.
+How many applicants the employer was asked about: those described one by one, or all of them when accept_all_requests was called. Never less than requests_accepted + requests_declined. 0 if none.
 requests_accepted
-How many accept_request calls returned status "success". Count tool results only, never what was said.
+How many accept_request calls returned status "success", plus the `accepted` number in the accept_all_requests result. Count tool results only, never what was said.
 requests_declined
 How many decline_request calls returned status "success". Count tool results only, never what was said.
 

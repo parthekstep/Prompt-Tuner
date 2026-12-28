@@ -10,6 +10,29 @@ Every prompt edit to DKB is logged here. Entry format:
 - **Ported from:** <source agent> (only for cross-agent ports)
 ```
 
+## 2026-12-28 - Accept everyone together; made-up job seeker count removed at the source
+- **Feedback/bug:** Tushar, 27 Dec: should a job provider also be able to accept applicants in bulk?
+- **Change (Step 3A):** three or more waiting → the count, what gets shared and with how many people, then "shall I accept everyone together?". Yes → everyone at once. No → one by one (up to three, nobody is declined). Later → all stay open. One or two waiting: unchanged. No bulk decline. Covers all the owner's postings together, up to 100 people.
+- **Tools:** new `accept_all_requests` (relay `api/request-status.js?all=1`): the bot sends only the number it said aloud; the relay reads the waiting applicants and accepts that many, never someone who applied after the number was spoken, and returns how many were saved. `get_requests` and `get_candidate_count` now also go through relays (`api/waiting-requests.js`, `api/candidate-count.js`). All three relays run in Mumbai (0.11 s a lookup; it was 0.5 s through the US).
+- **Found and fixed while testing (test copies):**
+  - The first wording ("all together, or one by one?") let a plain "yes" count as "accept everyone" (`a9e523a9`, `ab33888e`). Now a yes/no question.
+  - "Two minutes?" and "accept everyone?" asked in one turn (`8d2fdc8a`). The list of applicants now comes back with "get the yes to talk first".
+  - Kannada said a number of job seekers with no lookup (`e9a6c5ee`, `aa1d38dd`, `717c128c`; also `fe6bd377` before this change). The spoken line now exists only in the lookup's result (D148). Without a lookup the bot now simply skips the line.
+  - Four people read out one by one instead of three (`bcc559d6`): the list now returns three.
+  - Applicants never looked up (`9c13a5bc`, live Kannada bot). In Step 3, the reply to the owner's "yes" is now the `get_requests` call, alone.
+  - Job seeker count skipped, and an internal note spoken aloud (`01a8a061`). The reminder now comes back in the relay's reply after an answer is saved.
+  - First applicant described without details (`faef8d3c`, `a1db97ec`, `8d2fdc8a`). The details now come back with the list.
+- **Trimmed:** old incident notes, history only. Both prompts are no bigger than before.
+- **Call report:** `requests_accepted` and `requests_shown` count people accepted together.
+- **Files:** `DKB Hindi Signals.md` (38,544 to 38,492 bytes), `DKB Kannada Signals.md` (39,619 to 39,598), `DKB Output.md`, `raya/toolspecs/dkb_accept_all_requests.json`, `dkb_get_requests.json`, `dkb_candidate_count.json`.
+- **Verified on test copies (final version):** Hindi `d4722491`, `15f82ccd`, `169058d1`; Kannada `c2855af4`, `c2aa58fd`, `bdb17901`, `75ecf097`.
+- **Verified on the live bots (each answer checked on the backend):**
+  - Accept everyone: Hindi `0116558f`, `2f5991d6`, `c744ba3a` (one refused by the backend, and the bot said so); Kannada `934958ee`, `aac595fd`, `e72b10c3` (one refused).
+  - "No", then one by one: Hindi `4a33956c`; Kannada `7bde21e8` (one call per language).
+  - Two waiting: Hindi `2d29c6d4`; Kannada `fde9f3b9`. Nobody waiting: Hindi `4be2753f`; Kannada `8d56d09b`.
+  - Accept everyone, then close the posting: Hindi `4c2b01e7`; Kannada `5da602f6`.
+- **Not verified:** real callers. UP and Purple Dots bots are unchanged.
+
 ## 2026-12-27 - Open requests first: the owner hears who applied, and says yes or no
 - **Feedback/bug:** Programme ask (Tushar, Vineela, 20 Dec): when someone applies, the other side never finds out, so the connection dies. Every bot should clear the caller's open requests first, then carry on as normal.
 - **Change:** new Step 3A between the two-minute question and the postings. `get_requests` once; up to three applicants, one per turn, each with their own `get_request_details`; the sentence saying both sides get each other's name and number; then `accept_request` or `decline_request`. Unsure = left open. Accepting does not close the posting. Under 18s are refused by the backend.
