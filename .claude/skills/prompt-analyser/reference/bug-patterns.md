@@ -3756,3 +3756,17 @@ although the prompt said a bare yes was not enough.
 
 **Fix direction.** Mention both options, then ask ONE yes/no question about the option that needs consent, and say what "no" leads
 to. Never put it in the same turn as another yes/no question (`8d2fdc8a`). Source: DKB, 2026-12-28.
+
+## D150: a general rule also matches a special case that has its own rule, and the special step is skipped
+**Symptom.** A required value (age) is saved although the caller never said it (KKB Slim `d2ba8bfe`, `9ea498e8`). "Never guess"
+was already in the prompt and in the tool description.
+
+**Root cause.** "New caller: ask the age first" sat next to "any consent flag false: ask consent immediately". A new caller has
+every flag false, so both matched. Once the age step was skipped, the save needed a value and the bot supplied one.
+
+**Detection heuristic.** For each special-case bullet, check whether the bullets beside it also match that case. Also check that
+every "nothing found, go to step N" passes through the special case's own first step. On calls: a save with a value and no
+matching caller turn before it.
+
+**Fix direction.** Scope the general rule so it cannot match the special case. Do not add another warning at the save.
+Source: KKB Slim, 2026-12-28.

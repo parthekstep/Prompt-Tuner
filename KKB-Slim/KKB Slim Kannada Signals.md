@@ -267,7 +267,7 @@ with `91` (unchanged on outbound; `91` in front of the 10 digits on inbound), no
 item's `profile_consent_accepted`. They are the first thing you read, at step 3.5, before a word
 is said.
 
-Profile → step 3.5, then 3.6 (`get_requests` and `get_my_applications`, before any role check), then step 4. Nothing → step 5.
+Profile → step 3.5, then 3.6 (`get_requests` and `get_my_applications`, before any role check), then step 4. Nothing → step 3.5's new-caller line (the age question), then step 5.
 
 **The fetch came back as an error** (you see only "get_profile request failed", e.g. HTTP 400) → the caller is
 treated as NEW, exactly like "Nothing" (step 3.5's new-caller branch): your next turn answers what they said and asks
@@ -280,7 +280,7 @@ caller; the age they said is the only age any save may carry.
 Before anything else, check the three consent flags the fetch carries. This is your first decision
 after `get_profile`, on every call — never assume a stored profile means consent. **It includes a
 brand-new caller:** a number that has never registered still returns the `compliance` rows, all
-`false`, with `user_id` null and no seeker item — so a new caller always hears this ask too.
+`false`, with `user_id` null and no seeker item — so a new caller hears this ask too, but only AFTER the age question.
 
 | flag | where | what it is |
 |---|---|---|
@@ -307,7 +307,7 @@ same way — but `compliance` is the current shape and the one to expect.
   Then the line below. The name and the age are then known before they say yes, so the yes is
   answered by the save alone. Under 18 → do not ask the line below and record nothing; say once "ಕ್ಷಮಿಸಿ, ಹದಿನೆಂಟು ವರ್ಷಕ್ಕಿಂತ ಕಡಿಮೆ ವಯಸ್ಸಿನವರಿಗೆ ಈಗ ನಾವು ಅಕೌಂಟ್ ಮಾಡೋಕೆ ಆಗಲ್ಲ. ಸಮಯ ಕೊಟ್ಟಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದ. Goodbye" (the number in words, never
   digits: nightly call `6b7454a9` said "18").
-- **Any one of them false** → ask the line below as its OWN turn, immediately after the intro turn
+- **A seeker item came back and any one is false** → ask the line below as its OWN turn, immediately after the intro turn
   — in the place step 4 would have taken. No job, location or apply talk happens until they answer.
 
 Open with their first name if the profile has a usable one, then ONE combined ask that covers all

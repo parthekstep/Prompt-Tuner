@@ -5,6 +5,16 @@ output prompts; the ONLY difference is the conversation prompt — a ground-up r
 against the master's ~224k. It exists to test whether prompt size is what the latency complaints
 are about. Not a language variant, so `/sync-check` must not treat it as a mirror.
 
+## 2026-12-28 - Made-up age saved for new callers
+- **Feedback/bug:** 4 callers in the 17-19 Dec campaign were saved as 25 without saying their age (`d2ba8bfe`, `9ea498e8`, `7446cb1e`, `94e3338b`).
+- **Cause:** for a caller with no profile two rules applied at once: "ask the age first" and "any consent flag false, ask consent immediately". Step 3 also sent them to step 5, past the age. With an empty lookup the bot asked consent first on 44 of 71 calls, and sometimes filled the required age itself at the save.
+- **Change (Hindi + Kannada, same English text):** the consent rule now applies only when a seeker item came back; step 3 sends a new caller to the age question; "a new caller hears this ask too, but only AFTER the age question". No new "never guess" wording.
+- **Files:** `KKB Slim Hindi Signals.md` (174,936 to 175,037 bytes), `KKB Slim Kannada Signals.md` (178,301 to 178,402).
+- **Verified on test copies:** new caller, age asked before consent and the spoken age (31) saved: Hindi `8181764d`, `a565592c`, `0db010cc`, `3a49e33e`, `e97f8f1d`; Kannada `cdf9ab3c`, `6d195b3d`, `4fb23ccd`, `d3f5c71b` (`2a1cd129`: tester left before agreeing, nothing saved, correct). Neighbour case, profile without consent goes straight to consent with no age question: Hindi `ac6d63c1`, `bf92e087`, `d4e1da36`; Kannada `e47f8c15`, `d01c0c3b`, `a3c5c867`.
+- **Verified on the live bots:** spoken age saved, Hindi `e1097389`, `1fe4b68b`, `04bd0181`; Kannada `69c5f291`, `86f5f54f`, `5b18c152`.
+- **Open:** Kannada still asked consent before age on 2 of 9 calls (`69c5f291`, `86f5f54f`). Both times it asked the age before saving, so nothing was made up, but the order is UNRESOLVED. Check the next Kannada campaign for saves with no age said.
+- **Not affected:** Maya and the older KKB inbound bots have no `record_consent_new` and gather the age before creating a profile.
+
 ## 2026-12-27 - Open requests first: employer requests and accepted applications
 - **Feedback/bug:** Programme ask (Tushar, Vineela, 20 Dec): when an employer sends a request or accepts an application, the job seeker never finds out. Every bot should clear the caller's open requests first, then carry on as normal.
 - **Change:** new step 3.6 before the role check. `get_requests` (employers waiting for an answer): up to three, one per turn, with the job's details, the sentence saying the caller's name and number will be shared, then `accept_request` or `decline_request`. `get_my_applications`: one line when an employer accepted an application; also answers "what happened to my applications". Sample calls A and C show the step. Old call-history notes trimmed to offset the size.

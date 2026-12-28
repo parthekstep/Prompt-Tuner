@@ -78,3 +78,6 @@
 - **2026-12-27_031216** — `pre-open-requests` — before open connection requests step _(3 files)_
 - **2026-12-27_052441** — `pre-deploy-kkb-hi-signals-slim-2026-12-27_052441` — auto snapshot before Raya deploy of KKB-Slim/KKB Slim Hindi Signals.md _(3 files)_
 - **2026-12-27_052501** — `pre-deploy-kkb-kn-signals-slim-2026-12-27_052501` — auto snapshot before Raya deploy of KKB-Slim/KKB Slim Kannada Signals.md _(3 files)_
+- **2026-12-28_175605** — `pre-age-before-consent` — Made-up age: scope the competing consent rule _(3 files)_
+- **2026-12-28_184400** — `pre-deploy-kkb-hi-signals-slim-2026-12-28_184400` — auto snapshot before Raya deploy of KKB-Slim/KKB Slim Hindi Signals.md _(3 files)_
+- **2026-12-28_184401** — `pre-deploy-kkb-kn-signals-slim-2026-12-28_184401` — auto snapshot before Raya deploy of KKB-Slim/KKB Slim Kannada Signals.md _(3 files)_
