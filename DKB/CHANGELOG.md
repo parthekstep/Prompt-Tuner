@@ -27,9 +27,9 @@ Every prompt edit to DKB is logged here. Entry format:
   - Accept the best, then send requests: Hindi `00d40e31`, `667a3034`; Kannada `7517b608`, `2a7e2099`.
   - One by one, no requests sent: Hindi `830b562d` (the tester went silent at the end); Kannada `57a187b7`.
   - Only two waiting: Hindi `65f878e5`; Kannada `288fe5e3`.
-  - New posting: Kannada `c6d613b6`. Hindi only on the test copy, on an earlier wording (`09204911`): VERIFY-PENDING on the live Hindi bot.
+  - New posting: Hindi `0b3efc51`; Kannada `c6d613b6`.
 - **Not verified:** calls with real owners. Not on the UP or Purple Dots bots.
-- **Still open:** the bot asks the business name for a new posting although an existing posting has it (`09204911`, `c6d613b6`).
+- **Still open:** the bot asks the business name for a new posting although an existing posting has it (`09204911`, `c6d613b6`). Hindi posted a new job without reading the details back first (`0b3efc51`); Kannada read them back (`c6d613b6`).
 
 ## 2026-12-28 - Accept everyone together; made-up job seeker count removed at the source
 - **Feedback/bug:** Tushar, 27 Dec: should a job provider also be able to accept applicants in bulk?
