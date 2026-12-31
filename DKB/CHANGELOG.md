@@ -10,6 +10,27 @@ Every prompt edit to DKB is logged here. Entry format:
 - **Ported from:** <source agent> (only for cross-agent ports)
 ```
 
+## 2026-12-31 - Shortlist the best applicants first; send requests to the best matching seekers
+- **Feedback/bug:** Bots review call, 29 Dec (Tushar, Vineela): decide matches by the match score and not by fixed filters; when many people applied, offer the best matches first; let the owner send connection requests to the best matching seekers, active ones first.
+- **Change (Step 3A):** three or more waiting and at least two strong matches: the bot says how many applied and how many match best, and asks whether to accept those. The rest stay open. Otherwise the 28 Dec flow is unchanged.
+- **Change (Step 5):** after "do you still need people?", the bot says how many strong matches are nearby, says that names and numbers are shared only with those who agree, and asks whether to send them a request. At most 10 a time.
+- **Strong match:** score 68 or more, and within 7 points of the best person within 20 km. Profiles updated in the last 60 days come first (a stand-in, search has no intent score yet). Anyone who already has a request with the posting is left out. The role-word filter is gone.
+- **Tools:** new `invite_best_matches` (relay `api/invite-matches.js`). `accept_all_requests` takes `who` (best_matches or everyone) and `applicants_told`. `get_requests` and `get_candidate_count` use version 2 of their relays.
+- **Found and fixed while testing:**
+  - Kannada used the accept tool after a yes to sending requests, and said two were accepted when nothing was saved (`1af51f89`). The two tools now have different parameter names, and the success line comes only from the tool's result (D151).
+  - The second applicant was read out without details or the line on sharing numbers (`4043933e`). Details now come with every applicant.
+  - Two questions in one turn (`6079f5a8`, `aef23648`). The next question now waits for the answer to the offer (D152).
+  - The offer was skipped on a posting still needed (`7374820b`). Step 5 now checks this first.
+- **Call report:** new field `requests_sent`.
+- **Files:** `DKB Hindi Signals.md` (38,492 to 38,423 bytes), `DKB Kannada Signals.md` (39,598 to 39,443), `DKB Output.md`, `raya/toolspecs/dkb_*.json`.
+- **Verified on the live bots (test profiles, saved results checked on the backend):**
+  - Accept the best, then send requests: Hindi `00d40e31`, `667a3034`; Kannada `7517b608`, `2a7e2099`.
+  - One by one, no requests sent: Hindi `830b562d` (the tester went silent at the end); Kannada `57a187b7`.
+  - Only two waiting: Hindi `65f878e5`; Kannada `288fe5e3`.
+  - New posting: Kannada `c6d613b6`. Hindi only on the test copy, on an earlier wording (`09204911`): VERIFY-PENDING on the live Hindi bot.
+- **Not verified:** calls with real owners. Not on the UP or Purple Dots bots.
+- **Still open:** the bot asks the business name for a new posting although an existing posting has it (`09204911`, `c6d613b6`).
+
 ## 2026-12-28 - Accept everyone together; made-up job seeker count removed at the source
 - **Feedback/bug:** Tushar, 27 Dec: should a job provider also be able to accept applicants in bulk?
 - **Change (Step 3A):** three or more waiting → the count, what gets shared and with how many people, then "shall I accept everyone together?". Yes → everyone at once. No → one by one (up to three, nobody is declined). Later → all stay open. One or two waiting: unchanged. No bulk decline. Covers all the owner's postings together, up to 100 people.

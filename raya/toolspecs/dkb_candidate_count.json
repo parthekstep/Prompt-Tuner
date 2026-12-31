@@ -1,7 +1,7 @@
 {
- "_note": "How many job seekers near this posting are looking for this kind of work (Tushar, 2026-10-23: tell the employer how many matching candidates there are, never who). signals-search over seeker profiles, anchored on the employer's own job posting, narrowed by the role words, within 20 km of the posting. Only message.meta.total is used; names come back masked and are never spoken. Probes 2026-10-23: gzb machine operator 175, electrician 387, helper 8; dwd fitter 846-864. A combined role ('Electrician | Fitter') returns 0 because every word must match, so the role is ONE kind of work. Headers cloned from create_job (x-acting-org-id dropped), so no key is stored in this repo. 2026-12-28: goes through the relay (kkb-dashboard api/candidate-count.js), which returns only {total, count_line}: the spoken line exists nowhere else, so a number cannot be said without the lookup (D145).",
+ "_note": "How many job seekers near this posting are looking for this kind of work (Tushar, 2026-10-23: tell the employer how many matching candidates there are, never who). signals-search over seeker profiles, anchored on the employer's own job posting, narrowed by the role words, within 20 km of the posting. Only message.meta.total is used; names come back masked and are never spoken. Probes 2026-10-23: gzb machine operator 175, electrician 387, helper 8; dwd fitter 846-864. A combined role ('Electrician | Fitter') returns 0 because every word must match, so the role is ONE kind of work. Headers cloned from create_job (x-acting-org-id dropped), so no key is stored in this repo. 2026-12-28: goes through the relay (kkb-dashboard api/candidate-count.js), which returns only {total, count_line}: the spoken line exists nowhere else, so a number cannot be said without the lookup (D145). 2026-12-31 (Tushar, 30 Dec: match score, not fixed filters): v=2 counts strong matches by score; the line also offers to invite the best ten (invite_best_matches).",
  "name": "get_candidate_count",
- "description": "How many job seekers within 20 km of this job are looking for this kind of work. Call it at BOTH moments: right after create_job returned the posted item, and for an existing posting that is still needed once nothing is left to ask about it. Each time before you speak. It returns total and count_line, the only line in which a number of job seekers may be said: no call for this posting, no line and no number. job_id = the item_id of that posting; role = ONE kind of work in plain English (\"machine operator\", \"helper\"), never two roles and never a '|'.",
+ "description": "How many job seekers within 20 km are a strong match for this job. Call it at BOTH moments: right after create_job returned the posted item, and for an existing posting that is still needed once nothing is left to ask about it. Each time before you speak. It returns total, invite and count_line, the only line in which a number of job seekers may be said: no call for this posting, no line and no number.",
  "clone_api_from": "create_job",
  "method": "POST",
  "drop_headers": [
@@ -10,28 +10,22 @@
  "parameters": {
   "type": "object",
   "required": [
-   "job_id",
-   "role"
+   "job_id"
   ],
   "properties": {
    "job_id": {
     "type": "string",
     "description": "The item_id of the posting being discussed (a UUID), exactly as get_employer or create_job returned it, nothing added before or after it (no comma, no space).",
     "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
-   },
-   "role": {
-    "type": "string",
-    "description": "ONE kind of work in plain English words, e.g. \"machine operator\". No '|', no second role, no place."
    }
   }
  },
  "payload_template": {
-  "job_id": "{{job_id}}",
-  "role": "{{role}}"
+  "job_id": "{{job_id}}"
  },
  "speak_hold_message": false,
  "url_by_host": {
-  "jobs.rojgarmitra.org.in": "https://kkb-dashboard.vercel.app/api/candidate-count?server=gzb&lang=hi",
-  "dharwad-signals.bluedotseconomy.org": "https://kkb-dashboard.vercel.app/api/candidate-count?server=dharwad&lang=kn"
+  "jobs.rojgarmitra.org.in": "https://kkb-dashboard.vercel.app/api/candidate-count?server=gzb&lang=hi&v=2",
+  "dharwad-signals.bluedotseconomy.org": "https://kkb-dashboard.vercel.app/api/candidate-count?server=dharwad&lang=kn&v=2"
  }
 }

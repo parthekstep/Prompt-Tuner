@@ -3770,3 +3770,28 @@ matching caller turn before it.
 
 **Fix direction.** Scope the general rule so it cannot match the special case. Do not add another warning at the save.
 Source: KKB Slim, 2026-12-28.
+
+## D151: two tools for groups of people look alike, and the bot uses the wrong one, then claims success
+**Symptom.** "Yes, send them requests" was answered with `accept_all_requests` instead of `invite_best_matches`. The result said
+0 accepted, and the bot still told the owner two people were accepted (`1af51f89`, Kannada).
+
+**Root cause.** Both tools took a count with the same parameter name and followed the same kind of yes. The success line sat in the
+prompt, so it could be said without a success.
+
+**Detection heuristic.** Two tools with the same parameter names whose calls follow similar questions; a success line in the prompt
+that is not tied to a field of the result.
+
+**Fix direction.** Give the parameters different names that say whose count it is, say in each description what it is NOT for, return
+the line to say only with a real success, and let a call that did nothing name the right tool. Source: DKB, 2026-12-31.
+
+## D152: a statement becomes a question, and the follow-up written for the statement stays
+**Symptom.** Two questions in one turn: "shall I send them requests?" and "any new vacancy?" (`6079f5a8`, `aef23648`). One yes could
+answer either.
+
+**Root cause.** The line used to be a plain fact, and a rule said "in the same turn as that short line, ask the next question". The
+line became a question; the rule still pointed at it.
+
+**Detection heuristic.** After turning any spoken line into a question, search for every "same turn", "straight after it", "then ask"
+that refers to it. On calls: two question marks in one bot turn.
+
+**Fix direction.** Tie the follow-up to the owner's ANSWER. Putting the question last in the line is not enough. Source: DKB, 2026-12-31.

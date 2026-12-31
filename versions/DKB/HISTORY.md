@@ -183,3 +183,6 @@
 - **2026-12-28_015459** — `pre-deploy-dkb-kn-signals-2026-12-28_015459` — auto snapshot before Raya deploy of DKB/DKB Kannada Signals.md _(9 files)_
 - **2026-12-28_030131** — `pre-deploy-dkb-hi-signals-2026-12-28_030131` — auto snapshot before Raya deploy of DKB/DKB Hindi Signals.md _(9 files)_
 - **2026-12-28_030136** — `pre-deploy-dkb-kn-signals-2026-12-28_030136` — auto snapshot before Raya deploy of DKB/DKB Kannada Signals.md _(9 files)_
+- **2026-12-31_033133** — `pre-shortlist` — before best-match shortlist and invites _(9 files)_
+- **2026-12-31_051104** — `pre-deploy-dkb-hi-signals-2026-12-31_051104` — auto snapshot before Raya deploy of DKB/DKB Hindi Signals.md _(9 files)_
+- **2026-12-31_051112** — `pre-deploy-dkb-kn-signals-2026-12-31_051112` — auto snapshot before Raya deploy of DKB/DKB Kannada Signals.md _(9 files)_

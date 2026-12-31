@@ -1,19 +1,28 @@
 {
-  "_note": "Bulk accept (Tushar, 2026-12-27). Goes through the relay (kkb-dashboard api/request-status.js, all=1), which reads the owner's waiting applicants itself: the ids never pass through the model. Must move with the other request tools when Signals replaces /action/update-status.",
+  "_note": "Bulk accept (Tushar, 2026-12-27). Goes through the relay (kkb-dashboard api/request-status.js, all=1), which reads the owner's waiting applicants itself: the ids never pass through the model. Must move with the other request tools when Signals replaces /action/update-status. 2026-12-31: who = best_matches accepts only the strong matches (same rule as the number spoken).",
   "name": "accept_all_requests",
-  "description": "Accept EVERY waiting applicant at once. This shares the owner's name and number with all of them, so call it only after the owner heard how many people it is and that numbers will be shared, and then clearly said yes to accepting everyone together. A no, \"one by one\" or an unclear answer is not a yes. Never after a request was declined or kept open in this call. Returns accepted (how many were saved) and not_saved.",
+  "description": "Accept a group of people who have ALREADY APPLIED and are waiting: the best matches, or everyone. Used only to answer the offer_line from get_requests. Never for sending requests to job seekers nearby: that is invite_best_matches. This shares the owner's name and number with all of them, so call it only after the owner heard how many applicants it is and that numbers will be shared, and then clearly said yes to accepting them together. A no, \"one by one\" or an unclear answer is not a yes. Never after a request was declined or kept open in this call. Returns accepted (how many were saved), left_open and say_line, the line to say.",
   "clone_api_from": "get_employer",
   "method": "POST",
   "parameters": {
     "type": "object",
     "required": [
-      "people_told",
+      "who",
+      "applicants_told",
       "acting_as_user_id"
     ],
     "properties": {
-      "people_told": {
+      "who": {
+        "type": "string",
+        "enum": [
+          "best_matches",
+          "everyone"
+        ],
+        "description": "The group the owner said yes to: offer_for from get_requests, or everyone if they asked for everyone."
+      },
+      "applicants_told": {
         "type": "integer",
-        "description": "How many waiting people you just told the owner about: meta.total from get_requests."
+        "description": "How many APPLICANTS that is: meta.best_matches for best_matches, meta.total for everyone, both from get_requests."
       },
       "acting_as_user_id": {
         "type": "string",
@@ -22,7 +31,8 @@
     }
   },
   "payload_template": {
-    "people_told": "{{people_told}}",
+    "who": "{{who}}",
+    "people_told": "{{applicants_told}}",
     "acting_as_user_id": "{{acting_as_user_id}}",
     "consent": {
       "acknowledged": true,

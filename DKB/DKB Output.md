@@ -9,6 +9,8 @@ requests_accepted
 How many accept_request calls returned status "success", plus the `accepted` number in the accept_all_requests result. Count tool results only, never what was said.
 requests_declined
 How many decline_request calls returned status "success". Count tool results only, never what was said.
+requests_sent
+Total of the `sent` numbers returned by invite_best_matches (connection requests sent to job seekers for this employer). 0 if it was never called. Count tool results only, never what was said.
 
 PHASE 1 — JOB FRESHNESS
 job_status

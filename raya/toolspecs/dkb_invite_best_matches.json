@@ -1,0 +1,44 @@
+{
+  "_note": "Employer starts the connection (Tushar, 30 Dec 2026). Goes through the relay (kkb-dashboard api/invite-matches.js), which picks the people itself with the same rule as the number spoken, never anyone this posting already has a request with; at most ten. Sends an ordinary connect request; the KKB bot reads it to the job seeker.",
+  "name": "invite_best_matches",
+  "description": "Send this posting's connection request to the best-matching job seekers nearby, people who have NOT applied. This is the tool for a yes to count_line. Call it only after the owner heard count_line for THIS posting and clearly said yes to sending the requests. A no or an unclear answer sends nothing. Once per posting. Returns sent (how many went out) and say_line, the line to say.",
+  "clone_api_from": "get_employer",
+  "method": "POST",
+  "parameters": {
+    "type": "object",
+    "required": [
+      "job_id",
+      "invite",
+      "acting_as_user_id"
+    ],
+    "properties": {
+      "job_id": {
+        "type": "string",
+        "description": "The item_id of the posting being discussed (a UUID), exactly as get_employer or create_job returned it, nothing added before or after it (no comma, no space).",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "invite": {
+        "type": "integer",
+        "description": "invite, exactly as get_candidate_count returned it for this posting."
+      },
+      "acting_as_user_id": {
+        "type": "string",
+        "description": "The caller's own user_id, copied exactly from the lookup made at the start of this call."
+      }
+    }
+  },
+  "payload_template": {
+    "job_id": "{{job_id}}",
+    "people_told": "{{invite}}",
+    "acting_as_user_id": "{{acting_as_user_id}}",
+    "consent": {
+      "acknowledged": true,
+      "version": 1
+    }
+  },
+  "speak_hold_message": false,
+  "url_by_host": {
+    "jobs.rojgarmitra.org.in": "https://kkb-dashboard.vercel.app/api/invite-matches?server=gzb",
+    "dharwad-signals.bluedotseconomy.org": "https://kkb-dashboard.vercel.app/api/invite-matches?server=dharwad"
+  }
+}
